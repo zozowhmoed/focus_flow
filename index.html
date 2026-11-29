@@ -6180,7 +6180,7 @@ CHG.grRuleFilter=el=>{GRAMMAR_UI.ruleFilter=el.value;PAGES.grammar.update($('#pa
    streaming · system prompt · export/import · regenerate
 ═══════════════════════════════════════════════════════════ */
 const AIC_DEFAULTS = {
-  base: '', model: 'baidu/ernie-5.5-flash-preview:free', models: ['baidu/ernie-5.5-flash-preview:free'], remember: false,
+  base: '', model: 'auto', models: ['auto'], remember: false,
   system: 'You are a helpful study assistant inside FocusFlow Pro. Reply in the same language as the user.',
   temperature: '', maxTokens: '', context: 24000
 };
@@ -6189,8 +6189,10 @@ const aicCfg = () => {
   if (!AIC.cfg) {
     const saved = lsGet('aic_cfg', {}) || {};
     AIC.cfg = { ...AIC_DEFAULTS, ...saved };
-    if (!saved.base || /freellmapi-test\.prod\.page/i.test(saved.base) || /^https:\/\/nameless-sound-e130\.zozowhmo21mohamed\.workers\.dev\/?$/i.test(saved.base)) AIC.cfg.base = AIC_DEFAULTS.base;
-    if (!saved.model || !/:free$/.test(saved.model)) AIC.cfg.model = AIC_DEFAULTS.model;
+    if (!saved.base || /freellmapi-test\.prod\.page/i.test(saved.base) || /^https:\/\/(?:nameless-sound-e130|focusflow-freellmapi)\.zozowhmo21mohamed\.workers\.dev\/?$/i.test(saved.base)) AIC.cfg.base = AIC_DEFAULTS.base;
+    /* OpenRouter :free model IDs are not FreeLLMAPI model IDs; use its automatic router. */
+    if (!saved.model || /:free$/.test(saved.model)) AIC.cfg.model = AIC_DEFAULTS.model;
+    if (!Array.isArray(AIC.cfg.models) || !AIC.cfg.models.length) AIC.cfg.models = ['auto'];
   }
   return AIC.cfg;
 };
@@ -6342,7 +6344,8 @@ async function aicFetchModels(base) {
     if (!r.ok) throw await aicHttpError(r);
     let j; try { j = await r.json(); } catch { throw aicErr('bad-response'); }
     if (j.status !== 'online') throw aicErr('bad-response');
-    return [...new Set([AIC_DEFAULTS.model, ...(aicCfg().models || []).filter(x => /:free$/.test(x))])];
+    /* This gateway intentionally exposes one portable model selector: FreeLLMAPI's auto router. */
+    return ['auto'];
   } finally { clearTimeout(to); }
 }
 /* newest messages first until the character budget is used; the last user turn is always sent */
@@ -6585,15 +6588,15 @@ ACT.aicSettings = () => {
   const cfg = aicCfg();
   modal({
     id: 'aicCfgModal', title: LPK('إعدادات AI Chat', 'AI Chat settings', 'KI-Chat Einstellungen'),
-    body: html`<div class="field"><label>${LPK('عنوان Cloudflare Worker', 'Cloudflare Worker URL', 'Cloudflare-Worker-URL')}</label><input class="input" id="aicsBase" dir="ltr" value="${cfg.base}" placeholder="https://your-worker.workers.dev" autocomplete="url"></div>
+    body: html`<div class="field"><label>${LPK('عنوان Cloudflare Worker', 'Cloudflare Worker URL', 'Cloudflare-Worker-URL')}</label><input class="input" id="aicsBase" dir="ltr" value="${cfg.base}" placeholder="${LPK('أدخل رابط Worker هنا بنفسك', 'Enter your Worker URL manually', 'Worker-URL manuell eingeben')}" autocomplete="url"></div>
       <p class="xs dim mb12">${LPK('اكتب رابط Cloudflare Worker بنفسك هنا، ثم اختبر الاتصال واحفظه. لا تضع أي API Key في التطبيق.', 'Enter your Cloudflare Worker URL here, then test the connection and save it. Do not enter an API key.', 'Gib hier deine Cloudflare-Worker-URL ein, teste die Verbindung und speichere sie. Keinen API-Schlüssel eingeben.')}</p>
-      <div class="field"><label>${LPK('الموديل المجاني الافتراضي', 'Default free model', 'Kostenloses Standardmodell')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model}"><datalist id="aicsModels">${[...new Set([AIC_DEFAULTS.model, ...cfg.models.filter(m => /:free$/.test(m))])].map(m => html`<option value="${m}"></option>`)}</datalist></div>
-      <div class="row wrap mb12"><button class="btn sm" data-act="aicTest">🔌 ${LPK('اختبار الاتصال وجلب الموديلات', 'Test connection & load models', 'Verbindung testen & Modelle laden')}</button></div><div id="aicsStatus" aria-live="polite" dir="auto"></div>
+      <div class="field"><label>${LPK('الموديل (auto يختار موديلًا متاحًا تلقائيًا)', 'Model (auto selects an available model)', 'Modell (auto wählt ein verfügbares Modell)')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model || 'auto'}"><datalist id="aicsModels"><option value="auto"></option></datalist></div>
+      <div class="row wrap mb12"><button class="btn sm" data-act="aicTest">🔌 ${LPK('اختبار الاتصال', 'Test connection', 'Verbindung testen')}</button></div><div id="aicsStatus" aria-live="polite" dir="auto"></div>
       <div class="field"><label>System Prompt</label><textarea class="textarea" id="aicsSystem" rows="3" dir="auto">${cfg.system}</textarea></div>
       <div class="grid g3"><div class="field"><label>Temperature (0–2)</label><input class="input" id="aicsTemp" type="number" min="0" max="2" step="0.1" value="${cfg.temperature}" placeholder="auto"></div>
         <div class="field"><label>Max tokens</label><input class="input" id="aicsMax" type="number" min="1" step="1" value="${cfg.maxTokens}" placeholder="auto"></div>
         <div class="field"><label>${LPK('حد السياق (حرف)', 'Context limit (chars)', 'Kontextlimit (Zeichen)')}</label><input class="input" id="aicsCtx" type="number" min="2000" step="1000" value="${cfg.context}"></div></div>
-      <p class="xs dim">🔒 ${LPK('مفتاح OpenRouter السري محفوظ داخل Cloudflare Worker، وليس داخل التطبيق أو المتصفح.', 'The OpenRouter secret is stored in the Cloudflare Worker, not in the app or browser.', 'Das OpenRouter-Secret ist im Cloudflare Worker gespeichert, nicht in der App oder im Browser.')}</p>`,
+      <p class="xs dim">🔒 ${LPK('مفتاح FreeLLMAPI السري محفوظ داخل Cloudflare Worker، وليس داخل التطبيق أو المتصفح. اختر auto لاستخدام موديل متاح تلقائيًا.', 'The FreeLLMAPI secret is stored in the Cloudflare Worker, not in the app or browser. Choose auto to route to an available model.', 'Der FreeLLMAPI-Schlüssel ist im Cloudflare Worker gespeichert, nicht in der App oder im Browser. Wähle auto für die automatische Modellauswahl.')}</p>`,
     actions: [{ label: t('cancel'), cls: 'ghost' }, { label: t('save'), cls: 'primary', onClick: () => {
       const v = id => aicEl(id).value.trim(), base = aicBase(v('aicsBase'));
       let u; try { u = new URL(base); } catch { }
@@ -6618,7 +6621,7 @@ ACT.aicTest = async el => {
     if (aicBase(base) === aicCfg().base) { aicCfg().models = models; aicSaveCfg(); aicRenderHead(); }
     else aicCfg().pending = { base: aicBase(base), models };
     setHTML(aicEl('aicsModels'), html`${[...new Set(['auto', ...models])].map(m => html`<option value="${m}"></option>`)}`);
-    setHTML(st, html`<div class="ok">✅ ${LPK('الاتصال يعمل — عدد الموديلات:', 'Connected — models found:', 'Verbunden — Modelle:')} ${models.length}</div>`);
+    setHTML(st, html`<div class="ok">✅ ${LPK('الاتصال بالـ Worker ناجح. سيتم اختيار الموديل تلقائيًا عبر auto.', 'Worker connection successful. The model will be selected automatically with auto.', 'Worker-Verbindung erfolgreich. Das Modell wird automatisch mit auto ausgewählt.')}</div>`);
   } catch (e) { setHTML(st, html`<div class="err">${aicErrText(e.aic || 'network', e.detail)}</div>`); }
   el.disabled = false;
 };
