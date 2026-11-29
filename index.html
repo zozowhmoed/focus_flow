@@ -6180,7 +6180,7 @@ CHG.grRuleFilter=el=>{GRAMMAR_UI.ruleFilter=el.value;PAGES.grammar.update($('#pa
    streaming · system prompt · export/import · regenerate
 ═══════════════════════════════════════════════════════════ */
 const AIC_DEFAULTS = {
-  base: '', model: 'auto', models: ['auto'], remember: false,
+  base: '', mode: 'gateway', apiBase: '', gatewayUrl: '', apiKey: '', model: 'auto', models: ['auto'], remember: false,
   system: 'You are a helpful study assistant inside FocusFlow Pro. Reply in the same language as the user.',
   temperature: '', maxTokens: '', context: 24000
 };
@@ -6190,6 +6190,7 @@ const aicCfg = () => {
     const saved = lsGet('aic_cfg', {}) || {};
     AIC.cfg = { ...AIC_DEFAULTS, ...saved };
     if (!saved.base || /freellmapi-test\.prod\.page/i.test(saved.base) || /^https:\/\/(?:nameless-sound-e130|focusflow-freellmapi)\.zozowhmo21mohamed\.workers\.dev\/?$/i.test(saved.base)) AIC.cfg.base = AIC_DEFAULTS.base;
+    if (!['direct', 'gateway'].includes(AIC.cfg.mode)) AIC.cfg.mode = 'gateway';
     /* OpenRouter :free model IDs are not FreeLLMAPI model IDs; use its automatic router. */
     if (!saved.model || /:free$/.test(saved.model)) AIC.cfg.model = AIC_DEFAULTS.model;
     if (!Array.isArray(AIC.cfg.models) || !AIC.cfg.models.length) AIC.cfg.models = ['auto'];
@@ -6197,7 +6198,7 @@ const aicCfg = () => {
   return AIC.cfg;
 };
 const aicSaveCfg = () => lsSet('aic_cfg', AIC.cfg);
-/* Requests go through the Cloudflare Worker; no provider secret is stored in this browser. */
+/* Requests use either a direct OpenAI-compatible API or a compatible Gateway / Proxy. */
 
 /* ── storage ── */
 function aicOpenDB() {
@@ -6313,7 +6314,8 @@ function aicMd(src, depth = 0) {
 
 /* ── network ── */
 const aicBase = u => String(u || '').trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
-const aicHeaders = () => ({ 'Content-Type': 'application/json' });
+const aicHeaders = cfg => ({ 'Content-Type': 'application/json', ...(cfg?.mode === 'direct' && cfg?.apiKey ? { 'Authorization': `Bearer ${cfg.apiKey}` } : {}) });
+const aicEndpoint = cfg => cfg.mode === 'direct' ? aicBase(cfg.base) + '/chat/completions' : aicBase(cfg.base) + '/';
 function aicErr(code, detail = '') { const e = new Error(code); e.aic = code; e.detail = String(detail).slice(0, 300); return e; }
 async function aicHttpError(r) {
   let d = ''; try { const raw0 = await r.text(); try { const j = JSON.parse(raw0); d = j.error?.message || j.message || (typeof j.error === 'string' ? j.error : raw0); } catch { d = raw0; } } catch { }
@@ -6322,11 +6324,11 @@ async function aicHttpError(r) {
 function aicErrText(code, detail) {
   const s = +((code || '').match(/^http-(\d+)/) || [])[1];
   let msg;
-  if (code === 'invalid-url') msg = LPK('اكتب رابط Cloudflare Worker من الإعدادات أولاً.', 'Enter your Cloudflare Worker URL in settings first.', 'Gib zuerst deine Cloudflare-Worker-URL in den Einstellungen ein.');
-  else if (code === 'network') msg = LPK('تعذّر الوصول إلى Cloudflare Worker. تأكد من الإنترنت ومن صحة الرابط وإعدادات CORS.', 'Cannot reach the Cloudflare Worker. Check your internet connection, URL, and CORS settings.', 'Cloudflare Worker nicht erreichbar. Internetverbindung, URL und CORS prüfen.') + ` [origin: ${location.origin}]`;
+  if (code === 'invalid-url') msg = LPK('أدخل رابط API أو Gateway صحيحًا من الإعدادات أولاً.', 'Enter a valid API or gateway URL in settings first.', 'Gib zuerst eine gültige API- oder Gateway-URL ein.');
+  else if (code === 'network') msg = LPK('تعذّر الوصول إلى الخدمة. تأكد من الإنترنت وصحة الرابط وإعدادات CORS.', 'Cannot reach the service. Check your internet connection, URL, and CORS settings.', 'Dienst nicht erreichbar. Internetverbindung, URL und CORS prüfen.') + ` [origin: ${location.origin}]`;
   else if (code === 'timeout') msg = LPK('انتهت مهلة الانتظار دون رد من الخادم.', 'The server took too long to respond.', 'Zeitüberschreitung beim Server.');
   else if (code === 'empty') msg = LPK('وصل رد فارغ. جرّب موديل آخر.', 'The reply was empty. Try another model.', 'Leere Antwort. Anderes Modell wählen.');
-  else if (code === 'bad-response') msg = LPK('رد Cloudflare Worker غير متوافق. تأكد من صحة الرابط وأن الـ Worker يعمل.', 'Unexpected Cloudflare Worker response. Check the URL and make sure the Worker is running.', 'Unerwartete Worker-Antwort. URL prüfen und sicherstellen, dass der Worker läuft.');
+  else if (code === 'bad-response') msg = LPK('رد الخدمة غير متوافق. تأكد من صحة الرابط وأن الخدمة تدعم طريقة الاتصال المختارة.', 'Unexpected service response. Check the URL and make sure it supports the selected connection method.', 'Unerwartete Dienstantwort. Prüfe URL und unterstützte Verbindungsmethode.');
   else if (s === 401 || s === 403) msg = LPK('مفتاح API مفقود أو غير صحيح. افتح إعدادات الشات.', 'Missing or invalid API key. Open chat settings.', 'API-Schlüssel fehlt oder ist ungültig.');
   else if (s === 404) msg = LPK('العنوان أو الموديل غير موجود.', 'URL or model not found.', 'URL oder Modell nicht gefunden.');
   else if (s === 413) msg = LPK('المحادثة أطول من المسموح. قلّل حد السياق من الإعدادات.', 'Conversation too long. Lower the context limit in settings.', 'Zu lang. Kontextlimit senken.');
@@ -6335,17 +6337,25 @@ function aicErrText(code, detail) {
   else msg = LPK('فشل الطلب.', 'Request failed.', 'Anfrage fehlgeschlagen.');
   return msg + (s ? ` (HTTP ${s})` : '') + (detail ? ` — ${detail}` : '');
 }
-async function aicFetchModels(base) {
+async function aicFetchModels(base, mode = 'gateway', apiKey = '') {
   base = aicBase(base);
   if (!base) throw aicErr('invalid-url');
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  const headers = { 'Content-Type': 'application/json', ...(mode === 'direct' && apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) };
   try {
-    let r; try { r = await fetch(aicBase(base) + '/', { headers: aicHeaders(), signal: ctl.signal }); } catch { throw aicErr(ctl.signal.aborted ? 'timeout' : 'network'); }
+    let r;
+    try {
+      r = await fetch(mode === 'direct' ? base + '/models' : base + '/', { headers, signal: ctl.signal });
+    } catch { throw aicErr(ctl.signal.aborted ? 'timeout' : 'network'); }
     if (!r.ok) throw await aicHttpError(r);
     let j; try { j = await r.json(); } catch { throw aicErr('bad-response'); }
-    if (j.status !== 'online') throw aicErr('bad-response');
-    /* This gateway intentionally exposes one portable model selector: FreeLLMAPI's auto router. */
-    return ['auto'];
+    if (mode === 'gateway') {
+      if (j.status !== 'online') throw aicErr('bad-response');
+      return ['auto'];
+    }
+    const models = Array.isArray(j.data) ? j.data.map(x => x?.id).filter(x => typeof x === 'string' && x) : [];
+    if (!models.length) throw aicErr('bad-response', 'The API did not return a compatible models list.');
+    return models;
   } finally { clearTimeout(to); }
 }
 /* newest messages first until the character budget is used; the last user turn is always sent */
@@ -6369,7 +6379,7 @@ async function aicStream(body, gen, onDelta) {
   const arm = () => { clearTimeout(timer); timer = setTimeout(() => { gen.reason = 'timeout'; gen.ctl.abort(); }, 90000); };
   arm();
   try {
-    const r = await fetch(aicBase(cfg.base) + '/', { method: 'POST', headers: aicHeaders(), body: JSON.stringify({ ...body, stream: false }), signal: gen.ctl.signal });
+    const r = await fetch(aicEndpoint(cfg), { method: 'POST', headers: aicHeaders(cfg), body: JSON.stringify({ ...body, stream: false }), signal: gen.ctl.signal });
     if (!r.ok) throw await aicHttpError(r);
     const type = r.headers.get('content-type') || '';
     if (type.includes('application/json')) {            /* server ignored stream:true */
@@ -6490,7 +6500,7 @@ function aicRenderMsgs(toBottom) {
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90, c = aicCur();
   const switched = box.dataset.conv !== String(AIC.id); box.dataset.conv = String(AIC.id);
   const keep = box.scrollTop;
-  setHTML(box, c && c.messages.length ? html`${c.messages.map((m, i) => aicMsg(m, i, c))}` : html`<div class="aic-welcome"><div class="aic-logo">🤖</div><h2>${LPK('كيف أساعدك اليوم؟', 'How can I help today?', 'Wie kann ich helfen?')}</h2><p class="muted">${LPK('محادثاتك محفوظة على هذا الجهاز فقط. الاتصال يتم عبر Cloudflare Worker.', 'Your chats are stored on this device. Requests are routed through the Cloudflare Worker.', 'Chats werden lokal gespeichert. Anfragen laufen über den Cloudflare Worker.')}</p>
+  setHTML(box, c && c.messages.length ? html`${c.messages.map((m, i) => aicMsg(m, i, c))}` : html`<div class="aic-welcome"><div class="aic-logo">🤖</div><h2>${LPK('كيف أساعدك اليوم؟', 'How can I help today?', 'Wie kann ich helfen?')}</h2><p class="muted">${LPK('محادثاتك محفوظة على هذا الجهاز فقط. يمكنك الاتصال مباشرةً أو عبر Gateway / Proxy.', 'Your chats are stored on this device. Connect directly or through a Gateway / Proxy.', 'Chats werden lokal gespeichert. Verbinde dich direkt oder über ein Gateway / Proxy.')}</p>
     <div class="row wrap center"><button class="btn primary" data-act="aicSettings">⚙️ ${LPK('إعداد الاتصال', 'Connection settings', 'Verbindungseinstellungen')}</button>${[LPK('اشرح لي هذا المفهوم ببساطة: ', 'Explain this concept simply: ', 'Erkläre einfach: '), LPK('اختبرني في موضوع: ', 'Quiz me on: ', 'Frage mich ab zu: '), LPK('ضع لي خطة مذاكرة لـ ', 'Make a study plan for ', 'Lernplan für ')].map(s => html`<button class="chip" data-act="aicSuggest" data-text="${s}">${s}…</button>`)}</div></div>`);
   box.scrollTop = toBottom || switched || near ? box.scrollHeight : keep;
 }
@@ -6588,40 +6598,51 @@ ACT.aicSettings = () => {
   const cfg = aicCfg();
   modal({
     id: 'aicCfgModal', title: LPK('إعدادات AI Chat', 'AI Chat settings', 'KI-Chat Einstellungen'),
-    body: html`<div class="field"><label>${LPK('عنوان Cloudflare Worker', 'Cloudflare Worker URL', 'Cloudflare-Worker-URL')}</label><input class="input" id="aicsBase" dir="ltr" value="${cfg.base}" placeholder="${LPK('أدخل رابط Worker هنا بنفسك', 'Enter your Worker URL manually', 'Worker-URL manuell eingeben')}" autocomplete="url"></div>
-      <p class="xs dim mb12">${LPK('اكتب رابط Cloudflare Worker بنفسك هنا، ثم اختبر الاتصال واحفظه. لا تضع أي API Key في التطبيق.', 'Enter your Cloudflare Worker URL here, then test the connection and save it. Do not enter an API key.', 'Gib hier deine Cloudflare-Worker-URL ein, teste die Verbindung und speichere sie. Keinen API-Schlüssel eingeben.')}</p>
-      <div class="field"><label>${LPK('الموديل (auto يختار موديلًا متاحًا تلقائيًا)', 'Model (auto selects an available model)', 'Modell (auto wählt ein verfügbares Modell)')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model || 'auto'}"><datalist id="aicsModels"><option value="auto"></option></datalist></div>
+    body: html`<div class="field"><label>${LPK('طريقة الاتصال', 'Connection method', 'Verbindungsmethode')}</label><select class="input" id="aicsMode"><option value="gateway" ${cfg.mode !== 'direct' ? 'selected' : ''}>${LPK('Gateway / Proxy URL (رابط وسيط)', 'Gateway / Proxy URL', 'Gateway / Proxy URL')}</option><option value="direct" ${cfg.mode === 'direct' ? 'selected' : ''}>${LPK('Direct API (اتصال مباشر)', 'Direct API', 'Direkte API')}</option></select></div>
+      <div class="field"><label>${LPK('API Base URL', 'API Base URL', 'API Base URL')}</label><input class="input" id="aicsApiBase" dir="ltr" value="${cfg.apiBase || (cfg.mode === 'direct' ? cfg.base : '')}" placeholder="https://api.example.com/v1" autocomplete="url"></div>
+      <div class="field"><label>${LPK('API Key (للاتصال المباشر فقط)', 'API Key (direct connection only)', 'API-Schlüssel (nur direkte Verbindung)')}</label><input class="input" id="aicsApiKey" type="password" dir="ltr" value="${cfg.apiKey || ''}" placeholder="API key" autocomplete="off"></div>
+      <div class="field"><label>${LPK('Gateway / Proxy URL', 'Gateway / Proxy URL', 'Gateway / Proxy URL')}</label><input class="input" id="aicsGateway" dir="ltr" value="${cfg.gatewayUrl || (cfg.mode !== 'direct' ? cfg.base : '')}" placeholder="https://your-gateway.example.com" autocomplete="url"></div>
+      <p class="xs dim mb12">${LPK('اختر طريقة واحدة: Direct API يتصل بمزوّد يدعم OpenAI-compatible API ويستخدم المفتاح هنا. Gateway / Proxy يرسل الطلبات إلى خادم وسيط يتولى المصادقة. لا تكتب Cloudflare تحديدًا؛ يمكن استخدام أي خدمة وسيطة متوافقة.', 'Choose one method: Direct API connects to an OpenAI-compatible provider using the key above. Gateway / Proxy sends requests to a compatible intermediary that handles authentication. It does not have to be Cloudflare.', 'Wähle eine Methode: Direct API verbindet sich mit einem OpenAI-kompatiblen Anbieter. Gateway / Proxy nutzt einen kompatiblen Vermittlungsserver. Es muss nicht Cloudflare sein.')}</p>
+      <div class="field"><label>${LPK('اسم الموديل', 'Model name', 'Modellname')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model || 'auto'}"><datalist id="aicsModels"><option value="auto"></option></datalist></div>
       <div class="row wrap mb12"><button class="btn sm" data-act="aicTest">🔌 ${LPK('اختبار الاتصال', 'Test connection', 'Verbindung testen')}</button></div><div id="aicsStatus" aria-live="polite" dir="auto"></div>
       <div class="field"><label>System Prompt</label><textarea class="textarea" id="aicsSystem" rows="3" dir="auto">${cfg.system}</textarea></div>
       <div class="grid g3"><div class="field"><label>Temperature (0–2)</label><input class="input" id="aicsTemp" type="number" min="0" max="2" step="0.1" value="${cfg.temperature}" placeholder="auto"></div>
         <div class="field"><label>Max tokens</label><input class="input" id="aicsMax" type="number" min="1" step="1" value="${cfg.maxTokens}" placeholder="auto"></div>
         <div class="field"><label>${LPK('حد السياق (حرف)', 'Context limit (chars)', 'Kontextlimit (Zeichen)')}</label><input class="input" id="aicsCtx" type="number" min="2000" step="1000" value="${cfg.context}"></div></div>
-      <p class="xs dim">🔒 ${LPK('مفتاح FreeLLMAPI السري محفوظ داخل Cloudflare Worker، وليس داخل التطبيق أو المتصفح. اختر auto لاستخدام موديل متاح تلقائيًا.', 'The FreeLLMAPI secret is stored in the Cloudflare Worker, not in the app or browser. Choose auto to route to an available model.', 'Der FreeLLMAPI-Schlüssel ist im Cloudflare Worker gespeichert, nicht in der App oder im Browser. Wähle auto für die automatische Modellauswahl.')}</p>`,
+      <p class="xs dim">🔒 ${LPK('تنبيه: في Direct API يُحفظ المفتاح في تخزين المتصفح لهذا الجهاز، لذلك لا تستخدمه على جهاز عام. الأفضل أمنيًا استخدام Gateway / Proxy مع حفظ المفتاح على الخادم.', 'Security: Direct API keys are stored in this browser on this device. Do not use this on a public device. For better security, use a Gateway / Proxy and keep the key on the server.', 'Sicherheit: Direct-API-Schlüssel werden im Browser gespeichert. Auf öffentlichen Geräten vermeiden; sicherer ist ein Gateway / Proxy.')}</p>`,
     actions: [{ label: t('cancel'), cls: 'ghost' }, { label: t('save'), cls: 'primary', onClick: () => {
-      const v = id => aicEl(id).value.trim(), base = aicBase(v('aicsBase'));
+      const v = id => aicEl(id).value.trim(), mode = v('aicsMode');
+      const apiBase = aicBase(v('aicsApiBase')), gatewayUrl = aicBase(v('aicsGateway'));
+      const base = mode === 'direct' ? apiBase : gatewayUrl;
       let u; try { u = new URL(base); } catch { }
-      if (!base || !u || !/^https?:$/.test(u.protocol)) { toast(LPK('اكتب رابط Cloudflare Worker أولاً', 'Enter your Cloudflare Worker URL first', 'Gib zuerst deine Cloudflare-Worker-URL ein'), 'error'); return false; }
-      if (u.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) { toast(LPK('استخدم https لحماية مفتاحك', 'Use https to protect your key', 'Bitte https verwenden'), 'error'); return false; }
+      if (!base || !u || !/^https?:$/.test(u.protocol)) { toast(LPK('أدخل رابطًا صحيحًا للطريقة المختارة.', 'Enter a valid URL for the selected method.', 'Gib eine gültige URL für die gewählte Methode ein.'), 'error'); return false; }
+      if (u.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) { toast(LPK('استخدم https لحماية الاتصال.', 'Use https to protect the connection.', 'Bitte https verwenden.'), 'error'); return false; }
+      if (mode === 'direct' && !v('aicsApiKey')) { toast(LPK('أدخل API Key للاتصال المباشر.', 'Enter an API key for Direct API.', 'Gib einen API-Schlüssel für Direct API ein.'), 'error'); return false; }
+      if (mode === 'direct' && (!v('aicsModel') || v('aicsModel') === 'auto')) { toast(LPK('اختر اسم موديل حقيقي من قائمة الموديلات بعد اختبار الاتصال.', 'Choose an actual model from the model list after testing the connection.', 'Wähle nach dem Verbindungstest ein konkretes Modell aus.'), 'error'); return false; }
       const num0 = (id, min, max, d) => { const x = v(id); return x === '' || !isFinite(+x) ? d : clamp(+x, min, max); };
-      if (base !== cfg.base) cfg.models = cfg.pending?.base === base ? cfg.pending.models : [];
+      const changed = base !== cfg.base || mode !== cfg.mode;
+      if (changed) cfg.models = [];
       delete cfg.pending;
-      Object.assign(cfg, { base, model: v('aicsModel') || AIC_DEFAULTS.model, remember: false, system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context) });
-      aicSaveCfg();
-      const c = aicCur(); if (c) { c.model = cfg.model; aicPut(c); }
+      Object.assign(cfg, { mode, apiBase, gatewayUrl, apiKey: mode === 'direct' ? v('aicsApiKey') : '', base, model: v('aicsModel') || (mode === 'gateway' ? 'auto' : ''), remember: false, system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context) });
+      aicSaveCfg(); const c = aicCur(); if (c) { c.model = cfg.model; aicPut(c); }
       aicRender(); toast(t('saved'), 'success');
     } }]
   });
 };
 ACT.aicTest = async el => {
-  const st = aicEl('aicsStatus'), base = aicEl('aicsBase').value;
-  if (!aicBase(base)) { setHTML(st, html`<div class="err">${LPK('اكتب رابط Cloudflare Worker أولاً.', 'Enter your Cloudflare Worker URL first.', 'Gib zuerst deine Cloudflare-Worker-URL ein.')}</div>`); return; }
+  const st = aicEl('aicsStatus'), mode = aicEl('aicsMode').value;
+  const base = aicBase(mode === 'direct' ? aicEl('aicsApiBase').value : aicEl('aicsGateway').value);
+  const apiKey = aicEl('aicsApiKey').value.trim();
+  if (!base) { setHTML(st, html`<div class="err">${LPK('أدخل الرابط المطلوب أولاً.', 'Enter the required URL first.', 'Gib zuerst die benötigte URL ein.')}</div>`); return; }
+  if (mode === 'direct' && !apiKey) { setHTML(st, html`<div class="err">${LPK('أدخل API Key للاتصال المباشر.', 'Enter an API key for Direct API.', 'Gib einen API-Schlüssel für Direct API ein.')}</div>`); return; }
   el.disabled = true; setHTML(st, html`<p class="muted sm mb12">${t('loading')}</p>`);
   try {
-    const models = await aicFetchModels(base);
-    if (aicBase(base) === aicCfg().base) { aicCfg().models = models; aicSaveCfg(); aicRenderHead(); }
-    else aicCfg().pending = { base: aicBase(base), models };
-    setHTML(aicEl('aicsModels'), html`${[...new Set(['auto', ...models])].map(m => html`<option value="${m}"></option>`)}`);
-    setHTML(st, html`<div class="ok">✅ ${LPK('الاتصال بالـ Worker ناجح. سيتم اختيار الموديل تلقائيًا عبر auto.', 'Worker connection successful. The model will be selected automatically with auto.', 'Worker-Verbindung erfolgreich. Das Modell wird automatisch mit auto ausgewählt.')}</div>`);
+    const models = await aicFetchModels(base, mode, apiKey);
+    const currentBase = aicBase(mode === 'direct' ? aicCfg().apiBase : aicCfg().gatewayUrl);
+    if (base === currentBase && mode === aicCfg().mode) { aicCfg().models = models; aicSaveCfg(); aicRenderHead(); }
+    else aicCfg().pending = { base, mode, models };
+    setHTML(aicEl('aicsModels'), html`${[...new Set(models)].map(m => html`<option value="${m}"></option>`)}`);
+    setHTML(st, html`<div class="ok">✅ ${mode === 'direct' ? LPK('تم الوصول إلى API واسترجاع قائمة الموديلات.', 'API reached and model list retrieved.', 'API erreicht und Modellliste geladen.') : LPK('تم الاتصال بالـ Gateway بنجاح. اختر auto أو الموديل الذي يدعمه الخادم.', 'Gateway connected successfully. Choose auto or a model supported by the server.', 'Gateway erfolgreich verbunden. Wähle auto oder ein unterstütztes Modell.')}</div>`);
   } catch (e) { setHTML(st, html`<div class="err">${aicErrText(e.aic || 'network', e.detail)}</div>`); }
   el.disabled = false;
 };
