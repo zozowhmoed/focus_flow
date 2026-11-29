@@ -650,6 +650,57 @@ body.mini .nav-item{justify-content:flex-start!important}
 @media(max-width:900px){.grammar-detail{grid-template-columns:1fr}.grammar-side{position:static}.grammar-hero{grid-template-columns:1fr}}
 @media(max-width:650px){.grammar-filters{grid-template-columns:1fr}.grammar-rule-grid{grid-template-columns:1fr}.grammar-hero{gap:8px}}
 
+/* ═══ AI Chat ═══ */
+#page-aichat{padding:12px;max-width:1400px}
+.aic{display:grid;grid-template-columns:270px minmax(0,1fr);height:calc(100dvh - var(--top-h) - 26px);min-height:360px;border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;background:var(--surface);position:relative}
+.aic-side{display:flex;flex-direction:column;gap:10px;padding:12px;border-inline-end:1px solid var(--border);background:var(--bg2);min-height:0}
+.aic-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.aic-item{display:flex;align-items:center;border-radius:var(--r);border:1px solid transparent;flex:none}
+.aic-item:hover{background:var(--surface2)}.aic-item.on{background:var(--accent-soft);border-color:var(--accent-line)}
+.aic-item-main{flex:1;min-width:0;text-align:start;padding:8px 10px}
+.aic-item b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aic-item small{color:var(--text3);font-size:.7rem}
+.aic-mini{padding:6px 5px;font-size:.8rem;opacity:.55}.aic-mini:hover,.aic-mini:focus-visible{opacity:1}
+.aic-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.aic-head{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.aic-head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aic-head .select{width:auto;max-width:220px;padding:7px 34px 7px 13px;direction:ltr;background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%}
+.aic-head .btn.on{background:var(--accent-soft)}
+.aic-list-btn,.aic-scrim{display:none}
+.aic-msgs{flex:1;overflow-y:auto;padding:18px max(14px,calc((100% - 820px)/2));display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.aic-msg{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:none}.aic-msg.user{align-items:flex-end}
+.aic-bubble{max-width:100%;min-width:0;padding:11px 15px;border-radius:16px;background:var(--surface2);line-height:1.75;overflow-wrap:anywhere}
+.aic-msg.assistant .aic-bubble{width:100%}
+.aic-msg.user .aic-bubble{background:var(--accent);color:#fff;max-width:85%}
+.aic-plain{white-space:pre-wrap;text-align:start}
+.aic-md>*+*{margin-top:.65em}.aic-md h3{font-size:1.18rem}.aic-md h4{font-size:1.08rem}.aic-md h5,.aic-md h6{font-size:1rem}
+.aic-md ul,.aic-md ol{padding-inline-start:1.5em}.aic-md li{margin-block:.2em}
+.aic-md blockquote{border-inline-start:3px solid var(--accent);padding-inline-start:12px;color:var(--text2)}
+.aic-md hr{border:0;border-top:1px solid var(--border2)}
+.aic-md code{font-family:var(--f-mono);font-size:.87em;background:var(--surface3);padding:1px 5px;border-radius:5px;unicode-bidi:isolate}
+.aic-code{border:1px solid var(--border2);border-radius:12px;overflow:hidden;background:var(--bg);text-align:left}
+.aic-code-h{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border);font-size:.74rem;color:var(--text3);font-family:var(--f-mono)}
+.aic-code-h button{color:var(--accent-text);font-weight:600}
+.aic-code pre{padding:12px;overflow-x:auto;line-height:1.55}.aic-md .aic-code code{background:none;padding:0;overflow-wrap:normal}
+.aic-table{overflow-x:auto}.aic-table table{border-collapse:collapse;width:100%;font-size:.9rem}.aic-table th,.aic-table td{border:1px solid var(--border2);padding:6px 10px;text-align:start;overflow-wrap:normal}.aic-table th{background:var(--surface3)}
+.aic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;font-size:.74rem}
+.aic-actions button{padding:3px 8px;border-radius:8px;color:var(--text2)}.aic-actions button:hover{background:var(--surface2);color:var(--text)}
+.aic-note{font-size:.76rem;color:var(--text3);margin-top:6px}.aic-err{margin:4px 0 0}
+.aic-welcome{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:520px}.aic-logo{font-size:3rem}
+.aic-compose{display:flex;align-items:flex-end;gap:8px;padding:12px max(12px,calc((100% - 820px)/2));border-top:1px solid var(--border)}
+.aic-compose .textarea{min-height:44px;max-height:180px;resize:none}
+.aic-compose .btn{min-height:44px}
+#aicCfgModal .g3{gap:10px}
+body:has(#page-aichat.active) .ai-fab{display:none}
+@media(max-width:900px){
+  #page-aichat{padding:8px 8px 0}
+  .aic{height:calc(100dvh - var(--top-h) - 82px - env(safe-area-inset-bottom));min-height:300px;grid-template-columns:minmax(0,1fr)}
+  .aic-side{position:absolute;inset-block:0;inset-inline-start:0;width:min(300px,85%);z-index:5;display:none;box-shadow:var(--sh2)}
+  .aic.list-open .aic-side{display:flex}
+  .aic.list-open .aic-scrim{display:block;position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.5)}
+  .aic-list-btn{display:inline-flex}
+  .aic-head{flex-wrap:wrap;padding:6px 8px}.aic-head .select{order:5;max-width:none;width:100%}
+  .aic-mini{opacity:.8}
+}
 </style>
 </head>
 <body>
@@ -671,7 +722,7 @@ body.mini .nav-item{justify-content:flex-start!important}
   <nav class="bottom-nav" id="bottomNav"></nav>
   <button class="ai-fab" id="fabAI" data-act="aiOpen">🧭</button>
   <aside class="ai-panel" id="aiPanel" aria-label="AI">
-    <div class="ai-h"><div class="av">🧭</div><b class="grow" id="aiTitle">Study guide</b><button class="btn ghost ico" data-act="aiClear" aria-label="Clear">🗑</button><button class="btn ghost ico" data-act="closeAI" aria-label="Close">✕</button></div>
+    <div class="ai-h"><div class="av">🧭</div><b class="grow" id="aiTitle">Study guide</b><button class="btn sm primary" data-act="aicOpenPage">💬 AI Chat</button><button class="btn ghost ico" data-act="aiClear" aria-label="Clear">🗑</button><button class="btn ghost ico" data-act="closeAI" aria-label="Close">✕</button></div>
     <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div><div class="ai-quick" id="aiQuick"></div><div class="ai-command-menu" id="aiCommandMenu" hidden></div>
     <div class="ai-in"><button class="btn ai-command-toggle" data-act="aiCommandsToggle" aria-label="Show commands" title="Show commands">/</button><input class="input" id="aiIn" data-in="aiCommandInput" data-enter="aiSend" autocomplete="off" placeholder="Type / to show commands"><button class="btn primary" data-act="aiSend" aria-label="Run command">↵</button></div>
   </aside>
@@ -740,7 +791,7 @@ K('sync_error', 'Sync error', 'خطأ مزامنة', 'Sync-Fehler'); K('sync_loc
 K('nav_workspace', 'Workspace', 'مساحة العمل', 'Arbeitsbereich'); K('nav_study', 'Study tools', 'أدوات الدراسة', 'Lernwerkzeuge'); K('nav_community', 'Community', 'المجتمع', 'Community'); K('nav_insights', 'Insights', 'الرؤى', 'Einblicke'); K('nav_more', 'More', 'المزيد', 'Mehr');
 K('p_dashboard', 'Dashboard', 'لوحة التحكم', 'Dashboard'); K('p_focus', 'Focus Room', 'غرفة التركيز', 'Fokusraum'); K('p_tasks', 'Tasks', 'المهام', 'Aufgaben'); K('p_notes', 'Notes', 'الملاحظات', 'Notizen');
 K('p_cards', 'Flashcards', 'البطاقات التعليمية', 'Karteikarten'); K('p_pdf', 'PDF Workspace', 'مساحة PDF', 'PDF-Bereich'); K('p_music', 'Sound & Music', 'الصوتيات والموسيقى', 'Sound & Musik');
-K('p_youtube', 'YouTube', 'يوتيوب', 'YouTube'); K('p_resources', 'Educational Resources', 'الموارد التعليمية', 'Lernressourcen'); K('p_tools', 'Study Tools', 'أدوات مساعدة', 'Lernhilfen');
+K('p_youtube', 'YouTube', 'يوتيوب', 'YouTube'); K('p_aichat', 'AI Chat', 'AI Chat', 'KI-Chat'); K('p_resources', 'Educational Resources', 'الموارد التعليمية', 'Lernressourcen'); K('p_tools', 'Study Tools', 'أدوات مساعدة', 'Lernhilfen');
 K('p_social', 'Friends & Groups', 'الأصدقاء والمجموعات', 'Freunde & Gruppen'); K('p_chat', 'Group Chat', 'دردشة المجموعات', 'Gruppenchat'); K('p_analytics', 'Analytics', 'التحليلات', 'Analysen');
 K('p_profile', 'Profile', 'الملف الشخصي', 'Profil'); K('p_settings', 'Settings', 'الإعدادات', 'Einstellungen'); K('p_pages', 'Pages', 'الصفحات', 'Seiten'); K('p_grammar','Grammar','القواعد','Grammatik');
 /* auth */
@@ -1548,7 +1599,7 @@ function onUserDoc(d, first) {
       if (JSON.stringify(m) !== JSON.stringify(loc)) { lsSet('grammarLab_v1_' + ((S.user && S.user.uid) || 'local'), m); if (S.ready && typeof PAGES !== 'undefined' && PAGES.grammar && document.getElementById('page-grammar') && document.getElementById('page-grammar').children.length) PAGES.grammar.update(document.getElementById('page-grammar')); }
     } catch (e) { }
   }
-  { const loc = lsGet('wordProgress', {}) || {}, rem = {}; try { rem = d.wordProgressJson ? JSON.parse(d.wordProgressJson) : {}; } catch { } const m = d.wordProgressJson ? { ...rem } : { ...loc }; S.wordProgress = m; lsSet('wordProgress', m); }
+  { const loc = lsGet('wordProgress', {}) || {}; let rem = {}; try { rem = d.wordProgressJson ? JSON.parse(d.wordProgressJson) : {}; } catch { } const m = d.wordProgressJson ? { ...rem } : { ...loc }; S.wordProgress = m; lsSet('wordProgress', m); }
   S.userDoc = d;
   if (langChanged && S.ready) rebuildShell();
   touch('user', 'subjects', 'achievements');
@@ -1635,7 +1686,7 @@ async function migrateLegacy(d) {
 ═══════════════════════════════════════════════════════════ */
 const NAV = [
   { g: 'nav_workspace', items: [['dashboard', '🏠'], ['focus', '🎯'], ['tasks', '✅'], ['notes', '📝'], ['cards', '🃏'], ['mindmaps', '🧠']] },
-  { g: 'nav_study', items: [['grammar', '📖'], ['pdf', '📄'], ['music', '🎵'], ['youtube', '▶️'], ['resources', '📚'], ['tools', '🧮']] },
+  { g: 'nav_study', items: [['grammar', '📖'], ['pdf', '📄'], ['music', '🎵'], ['youtube', '▶️'], ['resources', '📚'], ['tools', '🧮'], ['aichat', '🤖']] },
   { g: 'nav_community', items: [['social', '👥'], ['chat', '💬']] },
   { g: 'nav_insights', items: [['analytics', '📈'], ['profile', '👤'], ['settings', '⚙️']] },
 ];
@@ -1828,7 +1879,7 @@ async function startSession(u) {
 async function logout() {
   try {
     if (TM.running) await pauseTimer();
-    stopTimerEngine(); stopAllSounds(); DB.stop(); PAGES.chat && PAGES.chat.leave && PAGES.chat.leave();
+    stopTimerEngine(); stopAllSounds(); aicReset(); DB.stop(); PAGES.chat && PAGES.chat.leave && PAGES.chat.leave();
   } catch (e) { console.error(e); }
   lsDel('guest');
   if (fb && S.mode === 'cloud') { try { await fb.Au.signOut(fb.auth); } catch (e) { console.error(e); } }
@@ -5669,22 +5720,6 @@ function commandInputSubmit() {
   setTimeout(()=>$('#aiCommandSearch')?.focus(),30);
 }
 ACT.aiSend = commandInputSubmit;
-function aiChatSend(text) {
-  if (!text.trim() || AI.busy) return;
-  AI.msgs.push({role:'user',content:text}); AI.busy=true; renderAI();
-  (async()=>{ try { const a=await aiCall(AI.msgs.slice(-10).map(m=>({role:m.role,content:m.content}))); AI.msgs.push({role:'assistant',content:a}); }
-    catch(e){ console.warn('AI unavailable',e); AI.msgs.push({role:'assistant',content:t('ai_offline')}); aiFallbackLinks(text); }
-    AI.busy=false; renderAI(); saveCommandHistory(); })();
-}
-async function aiCall(messages) {
-  const ep=(S.prefs.aiEndpoint||'').trim(); if(!ep) throw new Error('no-endpoint');
-  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),45000);
-  try { const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:'You are a concise study assistant inside FocusFlow Pro. Reply in the same language as the user.',messages,max_tokens:1200}),signal:ctl.signal});
-    if(!r.ok) throw new Error('http-'+r.status); const j=await r.json(); const txt=j.text||j.response||(j.content&&j.content[0]&&j.content[0].text)||(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||(j.result&&j.result.response); if(!txt)throw new Error('empty'); return txt;
-  } finally { clearTimeout(to); }
-}
-function aiFallbackLinks(text) { copyText(text).catch(()=>{}); }
-function aiRun(kind,text) { aiChatSend(`${AI_PROMPTS[kind]||''}\n\n${(text||'').slice(0,6000)}`); }
 ACT.aiQuick = el => { AI.commandsOpen=true; AI.commandQuery=''; renderAI(); };
 ACT.aiClear = () => { AI.msgs=[]; AI.historyLoaded=true; S.commandHistory=[]; lsDel('commandHistory'); if(S.mode==='cloud'&&S.user&&DB.ready) DB.mergeUser({commandHistory:[]}); renderAI(); };
 ACT.aiCards = el => openImportCards(AI.msgs[+el.dataset.i].content);
@@ -6004,13 +6039,13 @@ function cardsSettingsModal() {
 ACT.cardsSettings = () => cardsSettingsModal();
 ACT.dataDelWords = () => wpPicker('words');
 ACT.dataDelProgress = () => wpPicker('progress');
-ACT.wipeAll = async () => { if (!await confirmBox(t('wipe_confirm'), { danger: true, ok: t('delete') })) return; await DB.wipeAll(); toast(t('deleted'), 'info'); };
+ACT.wipeAll = async () => { if (!await confirmBox(t('wipe_confirm'), { danger: true, ok: t('delete') })) return; await DB.wipeAll(); await aicWipe(); toast(t('deleted'), 'info'); };
 CHG.prefHitColor = el => { setPref('hitColor', el.value); };
 ACT.prefHit = el => { setPref('hitColor', el.dataset.c || ''); PAGES.settings.update($('#page-settings')); };
 ACT.resetPrefs = async () => { if (!await confirmBox(t('confirm_reset'), { ok: t('reset') })) return; S.prefs = { ...DEFAULT_PREFS, lang: S.prefs.lang }; lsSet('prefs', S.prefs); applyPrefs(); DB.mergeUser({ prefs: S.prefs }); rebuildShell(); };
 ACT.deleteAccount = async () => {
   if (!await confirmBox(t('delete_account_confirm'), { danger: true, ok: t('delete') })) return;
-  try { await DB.wipeAll(); await CloudB.del('profiles/' + S.user.uid).catch(() => { }); await CloudB.del('users/' + S.user.uid).catch(() => { }); await fb.Au.deleteUser(fb.auth.currentUser); lsDel('prefs'); lsDel('timer'); toast(t('deleted'), 'info'); }
+  try { await DB.wipeAll(); await aicWipe(); await CloudB.del('profiles/' + S.user.uid).catch(() => { }); await CloudB.del('users/' + S.user.uid).catch(() => { }); await fb.Au.deleteUser(fb.auth.currentUser); lsDel('prefs'); lsDel('timer'); toast(t('deleted'), 'info'); }
   catch (e) { toast((e && e.code === 'auth/requires-recent-login') ? t('relogin') : t('err_generic'), 'error', 6000); }
 };
 
@@ -6139,6 +6174,487 @@ INP.grVocabSearch=el=>{GRAMMAR_UI.vocabSearch=el.value;const pos=el.selectionSta
 CHG.grLevel=el=>{GRAMMAR_UI.level=el.value;PAGES.grammar.update($('#page-grammar'));};
 CHG.grRuleFilter=el=>{GRAMMAR_UI.ruleFilter=el.value;PAGES.grammar.update($('#page-grammar'));};
 
+
+/* ═══════════════════════════════════════════════════════════
+   AI CHAT — single user · local history (IndexedDB) · models · markdown
+   streaming · system prompt · export/import · regenerate
+═══════════════════════════════════════════════════════════ */
+const AIC_DEFAULTS = {
+  base: 'https://freellmapi-test.prod.page/v1', model: 'auto', models: [], remember: true,
+  system: 'You are a helpful study assistant inside FocusFlow Pro. Reply in the same language as the user.',
+  temperature: '', maxTokens: '', context: 24000
+};
+const AIC = { cfg: null, convs: [], id: null, loading: null, gen: null, q: '', drafts: {}, db: null, memoryOnly: false };
+const aicCfg = () => AIC.cfg || (AIC.cfg = { ...AIC_DEFAULTS, ...lsGet('aic_cfg', {}) });
+const aicSaveCfg = () => lsSet('aic_cfg', AIC.cfg);
+/* The API key lives only in this browser: never in prefs, cloud sync or exports. */
+function aicKey() { try { return sessionStorage.getItem('ff2:aic_key') || lsGet('aic_key', '') || ''; } catch { return lsGet('aic_key', '') || ''; } }
+function aicSetKey(key, remember) {
+  lsDel('aic_key'); try { sessionStorage.removeItem('ff2:aic_key'); } catch { }
+  if (!key) return;
+  if (remember) lsSet('aic_key', key); else try { sessionStorage.setItem('ff2:aic_key', key); } catch { }
+}
+
+/* ── storage ── */
+function aicOpenDB() {
+  return AIC.db || (AIC.db = new Promise((res, rej) => {
+    const r = indexedDB.open('focusflow-aichat', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('conversations', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+}
+async function aicTx(mode, fn) {
+  const db = await aicOpenDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('conversations', mode), req = fn(tx.objectStore('conversations'));
+    tx.oncomplete = () => res(req && req.result); tx.onerror = tx.onabort = () => rej(tx.error);
+  });
+}
+function aicStorageFail(e) {
+  console.warn('AI chat storage', e);
+  if (!AIC.memoryOnly) { AIC.memoryOnly = true; toast(LPK('تعذّر الحفظ على هذا الجهاز — صدّر محادثاتك قبل إغلاق الصفحة.', 'Could not save on this device — export your chats before closing.', 'Speichern fehlgeschlagen — bitte Chats vor dem Schließen exportieren.'), 'error', 8000); }
+}
+const aicPut = c => aicTx('readwrite', s => s.put(c)).catch(aicStorageFail);
+const aicSort = () => AIC.convs.sort((a, b) => b.updatedAt - a.updatedAt);
+function aicLoad() {
+  return AIC.loading || (AIC.loading = (async () => {
+    let list = [];
+    try { list = await aicTx('readonly', s => s.getAll()) || []; } catch (e) { aicStorageFail(e); }
+    /* a reply that was mid-stream when the page closed is kept as "stopped" */
+    list.forEach(c => c.messages.forEach(m => { if (m.status === 'streaming') m.status = 'stopped'; }));
+    AIC.convs = list; aicSort();
+    const last = lsGet('aic_last');
+    AIC.id = list.some(c => c.id === last) ? last : (list[0] ? list[0].id : null);
+  })());
+}
+const aicCur = () => AIC.convs.find(c => c.id === AIC.id) || null;
+function aicSelect(id) { AIC.id = id; lsSet('aic_last', id); }
+function aicCreate(title = '') {
+  const now = Date.now(), c = { id: uid(), title, model: aicCfg().model, system: '', createdAt: now, updatedAt: now, messages: [] };
+  AIC.convs.unshift(c); aicSelect(c.id); return c;
+}
+function aicStop() { if (AIC.gen) { AIC.gen.reason = 'user'; AIC.gen.ctl.abort(); } }
+function aicReset() { aicStop(); }
+async function aicWipe() {
+  aicStop(); AIC.convs = []; AIC.id = null; AIC.drafts = {}; lsDel('aic_last');
+  try { await aicTx('readwrite', s => s.clear()); } catch (e) { aicStorageFail(e); }
+  aicRender();
+}
+
+/* ── markdown (everything is escaped before any tag is added) ── */
+const aicDir = s => { const m = String(s).match(/\p{L}/u); return m ? (/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(m[0]) ? 'rtl' : 'ltr') : 'auto'; };
+function aicInline(s) {
+  const keep = [], hold = h => '\u0000' + (keep.push(h) - 1) + '\u0000';
+  s = String(s).replace(/`([^`\n]+)`/g, (_, c) => hold(`<code dir="ltr">${esc(c)}</code>`));
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, txt, u) => hold(`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`));
+  s = s.replace(/https?:\/\/[^\s<>()\u0000]+[^\s<>().,;:!?،؛"'\u0000]/g, u => hold(`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u)}</a>`));
+  s = esc(s).replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?!\*)/g, '$1<em>$2</em>').replace(/~~([^\n]+?)~~/g, '<del>$1</del>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+}
+function aicMd(src, depth = 0) {
+  const lines = String(src || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [], isFence = l => l.match(/^\s*(```+|~~~+)\s*([^`]*)$/), isItem = l => l.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|'));
+  const isSep = l => l && l.includes('-') && l.includes('|') && /^[\s|:-]+$/.test(l);
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i]; let m;
+    if (!l.trim()) { i++; continue; }
+    if ((m = isFence(l))) {
+      const mark = m[1], lang = m[2].trim().split(/\s+/)[0], code = []; i++;
+      while (i < lines.length && !(lines[i].trim().startsWith(mark) && !lines[i].trim().replace(new RegExp('^\\' + mark[0] + '+'), ''))) code.push(lines[i++]);
+      i++;
+      out.push(`<div class="aic-code" dir="ltr"><div class="aic-code-h"><span>${esc(lang || 'code')}</span><button type="button" data-act="aicCopyCode">${esc(t('copy'))}</button></div><pre><code>${esc(code.join('\n'))}</code></pre></div>`);
+      continue;
+    }
+    if ((m = l.match(/^\s*(#{1,6})\s+(.*)$/))) { const n = Math.min(6, m[1].length + 2); out.push(`<h${n} dir="${aicDir(m[2])}">${aicInline(m[2])}</h${n}>`); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    if (/^\s*>/.test(l) && depth < 4) {
+      const q = []; while (i < lines.length && /^\s*>/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ''));
+      out.push(`<blockquote dir="${aicDir(q.join(' '))}">${aicMd(q.join('\n'), depth + 1)}</blockquote>`); continue;
+    }
+    if (l.includes('|') && isSep(lines[i + 1])) {
+      const head = cells(l), rows = []; i += 2;
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) rows.push(cells(lines[i++]));
+      out.push(`<div class="aic-table"><table dir="${aicDir(head.join(' '))}"><thead><tr>${head.map(c => `<th>${aicInline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${head.map((_, k) => `<td>${aicInline(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      continue;
+    }
+    if (isItem(l)) {
+      const stack = []; let h = '';
+      const dir = aicDir(isItem(l)[3]);
+      while (i < lines.length) {
+        const it = isItem(lines[i]);
+        if (!it) {
+          if (stack.length && /^\s{2,}\S/.test(lines[i]) && !isFence(lines[i])) { h += '<br>' + aicInline(lines[i++].trim()); continue; }
+          if (!lines[i].trim() && lines[i + 1] !== undefined && isItem(lines[i + 1])) { i++; continue; }
+          break;
+        }
+        const ind = it[1].length, tag = /\d/.test(it[2]) ? 'ol' : 'ul';
+        while (stack.length && ind < stack[stack.length - 1].ind) h += `</li></${stack.pop().tag}>`;
+        let top = stack[stack.length - 1];
+        if (top && ind === top.ind && top.tag !== tag) { h += `</li></${stack.pop().tag}>`; top = stack[stack.length - 1]; }
+        if (top && ind === top.ind) h += '</li>';
+        else { stack.push({ ind, tag }); h += `<${tag}${tag === 'ol' ? ` start="${parseInt(it[2], 10)}"` : ''} dir="${dir}">`; }
+        h += '<li>' + aicInline(it[3]); i++;
+      }
+      while (stack.length) h += `</li></${stack.pop().tag}>`;
+      out.push(h); continue;
+    }
+    const p = [l]; i++;
+    while (i < lines.length && lines[i].trim() && !isFence(lines[i]) && !isItem(lines[i]) && !/^\s*(#{1,6}\s|>)/.test(lines[i]) && !(lines[i].includes('|') && isSep(lines[i + 1]))) p.push(lines[i++]);
+    out.push(`<p dir="${aicDir(p.join(' '))}">${p.map(aicInline).join('<br>')}</p>`);
+  }
+  return out.join('');
+}
+
+/* ── network ── */
+const aicBase = u => String(u || '').trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+const aicHeaders = key => ({ 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) });
+function aicErr(code, detail = '') { const e = new Error(code); e.aic = code; e.detail = String(detail).slice(0, 300); return e; }
+async function aicHttpError(r) {
+  let d = ''; try { const raw0 = await r.text(); try { const j = JSON.parse(raw0); d = j.error?.message || j.message || (typeof j.error === 'string' ? j.error : raw0); } catch { d = raw0; } } catch { }
+  return aicErr('http-' + r.status, d);
+}
+function aicErrText(code, detail) {
+  const s = +((code || '').match(/^http-(\d+)/) || [])[1];
+  let msg;
+  if (code === 'network') msg = LPK('تعذّر الوصول إلى الخادم. تأكد من الإنترنت ومن عنوان API، ومن أن الخادم يسمح لهذه الصفحة بالاتصال (CORS — في FreeLLMAPI: DASHBOARD_ORIGINS).', 'Cannot reach the server. Check your connection, the API URL, and that the server allows this page (CORS — DASHBOARD_ORIGINS in FreeLLMAPI).', 'Server nicht erreichbar. Verbindung, API-URL und CORS prüfen (DASHBOARD_ORIGINS in FreeLLMAPI).') + ` [origin: ${location.origin}]`;
+  else if (code === 'timeout') msg = LPK('انتهت مهلة الانتظار دون رد من الخادم.', 'The server took too long to respond.', 'Zeitüberschreitung beim Server.');
+  else if (code === 'empty') msg = LPK('وصل رد فارغ. جرّب موديل آخر.', 'The reply was empty. Try another model.', 'Leere Antwort. Anderes Modell wählen.');
+  else if (code === 'bad-response') msg = LPK('رد الخادم غير متوافق. تأكد أن العنوان ينتهي بـ ‎/v1', 'Unexpected response. Check that the URL ends with /v1', 'Unerwartete Antwort. Endet die URL auf /v1?');
+  else if (s === 401 || s === 403) msg = LPK('مفتاح API مفقود أو غير صحيح. افتح إعدادات الشات.', 'Missing or invalid API key. Open chat settings.', 'API-Schlüssel fehlt oder ist ungültig.');
+  else if (s === 404) msg = LPK('العنوان أو الموديل غير موجود.', 'URL or model not found.', 'URL oder Modell nicht gefunden.');
+  else if (s === 413) msg = LPK('المحادثة أطول من المسموح. قلّل حد السياق من الإعدادات.', 'Conversation too long. Lower the context limit in settings.', 'Zu lang. Kontextlimit senken.');
+  else if (s === 429) msg = LPK('تم تجاوز حد الطلبات. انتظر قليلاً أو اختر موديل آخر.', 'Rate limit reached. Wait a moment or pick another model.', 'Limit erreicht. Kurz warten oder Modell wechseln.');
+  else if (s >= 500) msg = LPK('الخادم أو الموديل غير متاح حالياً.', 'Server or model unavailable right now.', 'Server oder Modell derzeit nicht verfügbar.');
+  else msg = LPK('فشل الطلب.', 'Request failed.', 'Anfrage fehlgeschlagen.');
+  return msg + (s ? ` (HTTP ${s})` : '') + (detail ? ` — ${detail}` : '');
+}
+async function aicFetchModels(base, key) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    let r; try { r = await fetch(aicBase(base) + '/models', { headers: aicHeaders(key), signal: ctl.signal }); } catch { throw aicErr(ctl.signal.aborted ? 'timeout' : 'network'); }
+    if (!r.ok) throw await aicHttpError(r);
+    let j; try { j = await r.json(); } catch { throw aicErr('bad-response'); }
+    const list = Array.isArray(j) ? j : j.data || j.models;
+    if (!Array.isArray(list)) throw aicErr('bad-response');
+    return [...new Set(list.map(x => typeof x === 'string' ? x : x && x.id).filter(Boolean))].slice(0, 2000);
+  } finally { clearTimeout(to); }
+}
+/* newest messages first until the character budget is used; the last user turn is always sent */
+function aicContext(c, upto) {
+  const cfg = aicCfg(), usable = c.messages.slice(0, upto).filter(m => m.content && m.content.trim());
+  const picked = []; let size = 0;
+  for (let i = usable.length - 1; i >= 0; i--) {
+    size += usable[i].content.length;
+    if (picked.length && size > cfg.context) break;
+    picked.unshift({ role: usable[i].role, content: usable[i].content });
+  }
+  while (picked.length > 1 && picked[0].role !== 'user') picked.shift();
+  const system = (c.system || cfg.system || '').trim();
+  return { messages: system ? [{ role: 'system', content: system }, ...picked] : picked, sent: picked.length, total: usable.length };
+}
+const aicText = v => typeof v === 'string' ? v : Array.isArray(v) ? v.map(p => p?.text || '').join('') : '';
+async function aicStream(body, gen, onDelta) {
+  const cfg = aicCfg(); let timer;
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => { gen.reason = 'timeout'; gen.ctl.abort(); }, 90000); };
+  arm();
+  try {
+    const r = await fetch(aicBase(cfg.base) + '/chat/completions', { method: 'POST', headers: aicHeaders(aicKey()), body: JSON.stringify(body), signal: gen.ctl.signal });
+    if (!r.ok) throw await aicHttpError(r);
+    const type = r.headers.get('content-type') || '';
+    if (type.includes('application/json')) {            /* server ignored stream:true */
+      const j = await r.json(); if (j.error) throw aicErr('api', j.error.message || j.error);
+      const ch = j.choices && j.choices[0]; const txt = aicText(ch?.message?.content);
+      if (!ch) throw aicErr('bad-response');
+      onDelta(txt, j.model); return { complete: true, finish: ch.finish_reason };
+    }
+    if (!r.body || type.includes('text/html')) throw aicErr('bad-response');
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '', finish = null, done = false;
+    const line = l => {
+      if (!l.startsWith('data:')) return;
+      const data = l.slice(5).trim(); if (!data) return;
+      if (data === '[DONE]') { done = true; return; }
+      let j; try { j = JSON.parse(data); } catch { return; }
+      if (j.error) throw aicErr('api', j.error.message || j.error);
+      const ch = j.choices && j.choices[0]; if (!ch) return;
+      if (ch.finish_reason) finish = ch.finish_reason;
+      onDelta(aicText(ch.delta?.content ?? ch.message?.content), j.model);
+    };
+    while (!done) {
+      const chunk = await reader.read(); arm();
+      buf += chunk.done ? dec.decode() + '\n' : dec.decode(chunk.value, { stream: true });
+      const parts = buf.split('\n'); buf = parts.pop();
+      parts.forEach(p => line(p.replace(/\r$/, '')));
+      if (chunk.done) break;
+    }
+    if (done) reader.cancel().catch(() => { });
+    return { complete: done || !!finish, finish };
+  } finally { clearTimeout(timer); }
+}
+/* Generates the reply that follows messages[0..index-1]. `previous` is restored if a regeneration yields nothing. */
+async function aicGenerate(c, previous) {
+  if (AIC.gen) return;
+  const msg = { id: uid(), role: 'assistant', content: '', at: Date.now(), model: c.model, status: 'streaming' };
+  const ctx = aicContext(c, c.messages.length);
+  msg.ctx = ctx.sent < ctx.total ? [ctx.sent, ctx.total] : null;
+  c.messages.push(msg); c.updatedAt = Date.now(); aicSort();
+  const gen = AIC.gen = { ctl: new AbortController(), reason: '', conv: c.id, msg };
+  aicRender(true); aicPut(c);
+  const cfg = aicCfg(), body = { model: c.model || 'auto', messages: ctx.messages, stream: true };
+  if (cfg.temperature !== '') body.temperature = +cfg.temperature;
+  if (cfg.maxTokens !== '') body.max_tokens = +cfg.maxTokens;
+  let frame = 0, lastSave = Date.now();
+  const alive = () => AIC.convs.includes(c);
+  try {
+    const res = await aicStream(body, gen, (delta, model) => {
+      if (model) msg.model = model;
+      if (!delta) return;
+      msg.content += delta;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; aicRenderStreaming(); });
+      if (Date.now() - lastSave > 1500 && alive()) { lastSave = Date.now(); aicPut(c); }
+    });
+    if (!msg.content) throw aicErr('empty');
+    msg.status = res.complete ? 'ok' : 'stopped';
+    if (res.finish === 'length') msg.status = 'length';
+  } catch (e) {
+    const code = gen.reason === 'timeout' ? 'timeout' : gen.reason === 'user' ? '' : e.aic || (e.name === 'TypeError' ? 'network' : 'bad-response');
+    if (!code) msg.status = 'stopped';
+    else { msg.status = 'error'; msg.error = { code, detail: e.detail || '' }; if (!e.aic) console.warn('AI chat', e); }
+    if (!msg.content && previous) {
+      c.messages.splice(c.messages.indexOf(msg), 1, previous);
+      if (code) toast(aicErrText(code, e.detail), 'error', 8000);
+    } else if (!msg.content && !code) c.messages.splice(c.messages.indexOf(msg), 1);
+  } finally {
+    cancelAnimationFrame(frame);
+    AIC.gen = null; c.updatedAt = Date.now();
+    if (alive()) await aicPut(c);
+    aicRender();
+  }
+}
+function aicSend(text) {
+  text = String(text || '').trim(); if (!text || AIC.gen) return false;
+  const c = aicCur() || aicCreate();
+  if (!c.messages.length && !c.title) c.title = text.replace(/\s+/g, ' ').slice(0, 48);
+  c.messages.push({ id: uid(), role: 'user', content: text, at: Date.now(), status: 'ok' });
+  aicGenerate(c); return true;
+}
+
+/* ── view ── */
+const aicEl = id => document.getElementById(id);
+const aicTitle = c => c.title || LPK('محادثة جديدة', 'New chat', 'Neuer Chat');
+function aicRenderList() {
+  const box = aicEl('aicList'); if (!box) return;
+  const q = AIC.q.trim().toLocaleLowerCase();
+  const list = AIC.convs.filter(c => !q || (aicTitle(c) + ' ' + c.messages.map(m => m.content).join(' ')).toLocaleLowerCase().includes(q));
+  setHTML(box, list.length ? html`${list.map(c => html`<div class="aic-item ${c.id === AIC.id ? 'on' : ''}"><button class="aic-item-main" data-act="aicOpen" data-id="${c.id}"><b dir="auto">${aicTitle(c)}</b><small>${fmtDate(c.updatedAt)} · ${c.messages.length}${AIC.gen && AIC.gen.conv === c.id ? ' · ⏳' : ''}</small></button><button class="aic-mini" data-act="aicRename" data-id="${c.id}" title="${t('edit')}" aria-label="${t('edit')}">✏️</button><button class="aic-mini" data-act="aicDelete" data-id="${c.id}" title="${t('delete')}" aria-label="${t('delete')}">🗑</button></div>`)}` : html`<div class="empty sm">${q ? LPK('لا نتائج', 'No results', 'Keine Treffer') : LPK('لا توجد محادثات بعد', 'No chats yet', 'Noch keine Chats')}</div>`);
+}
+function aicRenderHead() {
+  const sel0 = aicEl('aicModel'); if (!sel0) return;
+  const c = aicCur(), cfg = aicCfg(), cur = c ? c.model : cfg.model;
+  const models = [...new Set(['auto', cur, cfg.model, ...cfg.models].filter(Boolean))];
+  setHTML(sel0, html`${models.map(m => html`<option value="${m}" ${m === cur ? 'selected' : ''}>${m}</option>`)}`);
+  aicEl('aicHeadTitle').textContent = c ? aicTitle(c) : LPK('محادثة جديدة', 'New chat', 'Neuer Chat');
+  aicEl('aicSysBtn').classList.toggle('on', !!(c && c.system));
+  aicEl('aicExportBtn').disabled = !(c && c.messages.length);
+}
+function aicMsgBody(m) {
+  const live = AIC.gen && AIC.gen.msg === m;
+  return html`${m.role === 'user' ? html`<div class="aic-plain" dir="auto">${m.content}</div>` : m.content ? html`<div class="aic-md">${raw(aicMd(m.content))}</div>` : ''}
+    ${live ? html`<span class="typing" aria-label="${t('loading')}"><i></i><i></i><i></i></span>` : ''}
+    ${m.status === 'error' ? html`<div class="err aic-err" dir="auto">${aicErrText(m.error?.code, m.error?.detail)}</div>` : ''}
+    ${m.status === 'stopped' ? html`<div class="aic-note">⏹ ${LPK('توقف التوليد قبل اكتمال الرد', 'Stopped before the reply finished', 'Antwort unvollständig')}</div>` : ''}
+    ${m.status === 'length' ? html`<div class="aic-note">✂️ ${LPK('وصل الرد للحد الأقصى للطول', 'Reply hit the length limit', 'Längenlimit erreicht')}</div>` : ''}`;
+}
+function aicMsg(m, i, c) {
+  const live = AIC.gen && AIC.gen.msg === m, last = i === c.messages.length - 1;
+  return html`<article class="aic-msg ${m.role}" data-mid="${m.id}"><div class="aic-bubble">${aicMsgBody(m)}</div>
+    ${live ? '' : html`<div class="aic-actions">${m.content ? html`<button data-act="aicCopy" data-id="${m.id}">📋 ${t('copy')}</button>` : ''}
+      ${last && !AIC.gen ? html`<button data-act="aicRegen">🔄 ${m.role === 'user' || m.status === 'error' ? LPK('إعادة المحاولة', 'Retry', 'Erneut versuchen') : LPK('إعادة التوليد', 'Regenerate', 'Neu generieren')}</button>` : ''}
+      ${m.status === 'error' ? html`<button data-act="aicSettings">⚙️ ${t('p_settings')}</button>` : ''}
+      ${m.role === 'assistant' && /^\s*Q:/m.test(m.content) ? html`<button data-act="aicToCards" data-id="${m.id}">🃏 ${t('p_cards')}</button>` : ''}
+      ${m.role === 'assistant' ? html`<span class="dim" dir="ltr">${m.model || ''}</span>` : ''}
+      ${m.ctx ? html`<span class="dim">${LPK('أُرسلت آخر', 'Sent last', 'Gesendet:')} ${m.ctx[0]} / ${m.ctx[1]}</span>` : ''}</div>`}</article>`;
+}
+function aicRenderMsgs(toBottom) {
+  const box = aicEl('aicMsgs'); if (!box) return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90, c = aicCur();
+  const switched = box.dataset.conv !== String(AIC.id); box.dataset.conv = String(AIC.id);
+  const keep = box.scrollTop;
+  setHTML(box, c && c.messages.length ? html`${c.messages.map((m, i) => aicMsg(m, i, c))}` : html`<div class="aic-welcome"><div class="aic-logo">🤖</div><h2>${LPK('كيف أساعدك اليوم؟', 'How can I help today?', 'Wie kann ich helfen?')}</h2><p class="muted">${aicKey() ? LPK('محادثاتك محفوظة على هذا الجهاز فقط.', 'Your chats are stored only on this device.', 'Chats werden nur auf diesem Gerät gespeichert.') : LPK('ابدأ بإضافة مفتاح API من الإعدادات.', 'Start by adding your API key in settings.', 'Zuerst den API-Schlüssel in den Einstellungen eintragen.')}</p>
+    <div class="row wrap center">${aicKey() ? '' : html`<button class="btn primary" data-act="aicSettings">⚙️ ${LPK('إعداد الاتصال', 'Set up connection', 'Verbindung einrichten')}</button>`}${[LPK('اشرح لي هذا المفهوم ببساطة: ', 'Explain this concept simply: ', 'Erkläre einfach: '), LPK('اختبرني في موضوع: ', 'Quiz me on: ', 'Frage mich ab zu: '), LPK('ضع لي خطة مذاكرة لـ ', 'Make a study plan for ', 'Lernplan für ')].map(s => html`<button class="chip" data-act="aicSuggest" data-text="${s}">${s}…</button>`)}</div></div>`);
+  box.scrollTop = toBottom || switched || near ? box.scrollHeight : keep;
+}
+function aicRenderStreaming() {
+  const g = AIC.gen, box = aicEl('aicMsgs'); if (!g || !box || g.conv !== AIC.id) return;
+  const el = box.querySelector(`[data-mid="${g.msg.id}"] .aic-bubble`); if (!el) return;
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  setHTML(el, aicMsgBody(g.msg));
+  if (near) box.scrollTop = box.scrollHeight;
+}
+function aicRenderComposer() {
+  const b = aicEl('aicSendBtn'); if (!b) return;
+  const busy = !!AIC.gen;
+  b.dataset.act = busy ? 'aicStop' : 'aicSubmit';
+  b.className = 'btn ' + (busy ? 'danger' : 'primary');
+  b.textContent = busy ? '⏹ ' + LPK('إيقاف', 'Stop', 'Stopp') : '➤ ' + t('send');
+}
+function aicRender(toBottom) { aicRenderList(); aicRenderHead(); aicRenderMsgs(toBottom); aicRenderComposer(); }
+function aicGrow(i) { i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight + 2, 180) + 'px'; }
+function aicRestoreDraft() { const i = aicEl('aicIn'); if (i) { i.value = AIC.drafts[AIC.id || ''] || ''; aicGrow(i); } }
+function aicMount(el) {
+  setHTML(el, html`<div class="aic" id="aicRoot">
+    <aside class="aic-side"><button class="btn primary block" data-act="aicNew">＋ ${LPK('محادثة جديدة', 'New chat', 'Neuer Chat')}</button>
+      <input class="input" type="search" data-in="aicSearch" value="${AIC.q}" placeholder="${LPK('ابحث في المحادثات…', 'Search chats…', 'Chats durchsuchen…')}" aria-label="${t('search')}">
+      <div class="aic-list" id="aicList"></div>
+      <div class="row"><button class="btn sm grow" data-act="aicExportAll">⬇️ ${LPK('تصدير الكل', 'Export all', 'Alle exportieren')}</button><button class="btn sm grow" data-act="aicImport">⬆️ ${t('import')}</button><input type="file" id="aicFile" accept=".json,application/json" hidden data-ch="aicFile"></div></aside>
+    <button class="aic-scrim" data-act="aicToggleList" aria-label="${t('close')}"></button>
+    <section class="aic-main">
+      <header class="aic-head"><button class="btn ghost ico aic-list-btn" data-act="aicToggleList" aria-label="${LPK('المحادثات', 'Chats', 'Chats')}" title="${LPK('المحادثات', 'Chats', 'Chats')}">🗂</button><b id="aicHeadTitle" dir="auto"></b>
+        <select class="select" id="aicModel" data-ch="aicModel" aria-label="${LPK('الموديل', 'Model', 'Modell')}" dir="ltr"></select>
+        <button class="btn ghost ico" id="aicSysBtn" data-act="aicSystem" title="System prompt" aria-label="System prompt">🎭</button>
+        <button class="btn ghost ico" id="aicExportBtn" data-act="aicExport" title="${t('export')}" aria-label="${t('export')}">📤</button>
+        <button class="btn ghost ico" data-act="aicSettings" title="${t('p_settings')}" aria-label="${t('p_settings')}">⚙️</button></header>
+      <div class="aic-msgs" id="aicMsgs"></div>
+      <div class="aic-compose"><textarea class="textarea" id="aicIn" rows="1" dir="auto" data-in="aicDraft" placeholder="${LPK('اكتب رسالتك…', 'Type a message…', 'Nachricht…')}"></textarea><button id="aicSendBtn" type="button"></button></div>
+    </section></div>`);
+  aicEl('aicIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); ACT.aicSubmit(); } });
+  aicRender(true); aicRestoreDraft();
+  aicLoad().then(() => { aicRender(true); aicRestoreDraft(); });
+}
+registerPage({ id: 'aichat', title: 'p_aichat', deps: [], mount: aicMount, update: aicMount });
+
+/* ── actions ── */
+const aicCloseList = () => aicEl('aicRoot')?.classList.remove('list-open');
+ACT.aicToggleList = () => aicEl('aicRoot')?.classList.toggle('list-open');
+ACT.aicNew = async () => {
+  await aicLoad();
+  const empty = AIC.convs.find(c => !c.messages.length);
+  if (empty) aicSelect(empty.id); else aicPut(aicCreate());
+  aicCloseList(); aicRender(); aicRestoreDraft(); aicEl('aicIn')?.focus();
+};
+ACT.aicOpen = el => { aicSelect(el.dataset.id); aicCloseList(); aicRender(true); aicRestoreDraft(); };
+INP.aicSearch = el => { AIC.q = el.value; aicRenderList(); };
+INP.aicDraft = el => { AIC.drafts[AIC.id || ''] = el.value; aicGrow(el); };
+ACT.aicSubmit = async () => {
+  await aicLoad(); const i = aicEl('aicIn'); if (!i || AIC.gen || !i.value.trim()) return;
+  const text = i.value; delete AIC.drafts[AIC.id || '']; i.value = ''; aicGrow(i); aicSend(text);
+};
+ACT.aicStop = aicStop;
+ACT.aicSuggest = el => { const i = aicEl('aicIn'); i.value = el.dataset.text; INP.aicDraft(i); i.focus(); };
+ACT.aicRename = async el => {
+  const c = AIC.convs.find(x => x.id === el.dataset.id); if (!c) return;
+  const v = await promptBox({ title: LPK('تغيير اسم المحادثة', 'Rename chat', 'Chat umbenennen'), value: aicTitle(c) });
+  if (v && v.trim()) { c.title = v.trim().slice(0, 120); await aicPut(c); aicRender(); }
+};
+ACT.aicDelete = async el => {
+  const c = AIC.convs.find(x => x.id === el.dataset.id); if (!c) return;
+  if (!await confirmBox(`${LPK('حذف المحادثة نهائياً؟', 'Delete this chat permanently?', 'Chat endgültig löschen?')} «${aicTitle(c)}»`, { danger: true, ok: t('delete') })) return;
+  if (AIC.gen && AIC.gen.conv === c.id) aicStop();
+  AIC.convs = AIC.convs.filter(x => x !== c); delete AIC.drafts[c.id];
+  if (AIC.id === c.id) aicSelect(AIC.convs[0]?.id || null);
+  try { await aicTx('readwrite', s => s.delete(c.id)); } catch (e) { aicStorageFail(e); }
+  aicRender(); aicRestoreDraft();
+};
+CHG.aicModel = el => { const c = aicCur(); aicCfg().model = el.value; aicSaveCfg(); if (c) { c.model = el.value; aicPut(c); } };
+ACT.aicRegen = () => {
+  const c = aicCur(); if (!c || AIC.gen || !c.messages.length) return;
+  const last = c.messages[c.messages.length - 1];
+  c.model = aicEl('aicModel')?.value || c.model;
+  let previous = null;
+  if (last.role === 'assistant') { c.messages.pop(); if (last.content) previous = last; }
+  aicGenerate(c, previous);
+};
+const aicFind = id => aicCur()?.messages.find(m => m.id === id);
+ACT.aicCopy = el => { const m = aicFind(el.dataset.id); if (m) copyText(m.content); };
+ACT.aicCopyCode = el => copyText(el.closest('.aic-code').querySelector('code').textContent);
+ACT.aicToCards = el => { const m = aicFind(el.dataset.id); if (m) openImportCards(m.content); };
+ACT.aicSystem = async () => {
+  await aicLoad(); const c = aicCur() || aicCreate();
+  const v = await promptBox({ title: LPK('تعليمات هذه المحادثة (System Prompt)', 'System prompt for this chat', 'System-Prompt für diesen Chat'), label: LPK('اتركه فارغاً لاستخدام التعليمات العامة من الإعدادات', 'Leave empty to use the default from settings', 'Leer = Standard aus den Einstellungen'), value: c.system, placeholder: aicCfg().system, multiline: true });
+  if (v === null) return;
+  c.system = v.trim(); await aicPut(c); aicRender();
+};
+ACT.aicSettings = () => {
+  const cfg = aicCfg();
+  modal({
+    id: 'aicCfgModal', title: LPK('إعدادات AI Chat', 'AI Chat settings', 'KI-Chat Einstellungen'),
+    body: html`<div class="field"><label>${LPK('عنوان API', 'API base URL', 'API-Basis-URL')}</label><input class="input" id="aicsBase" dir="ltr" value="${cfg.base}"></div>
+      <div class="field"><label>API Key</label><input class="input" id="aicsKey" type="password" dir="ltr" autocomplete="off" value="${aicKey()}" placeholder="freellmapi-…"></div>
+      <label class="row sm mb12"><input type="checkbox" id="aicsRemember" ${cfg.remember ? 'checked' : ''}> ${LPK('تذكّر المفتاح على هذا الجهاز', 'Remember the key on this device', 'Schlüssel auf diesem Gerät merken')}</label>
+      <div class="field"><label>${LPK('الموديل الافتراضي', 'Default model', 'Standardmodell')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model}"><datalist id="aicsModels">${['auto', ...cfg.models].map(m => html`<option value="${m}"></option>`)}</datalist></div>
+      <div class="row wrap mb12"><button class="btn sm" data-act="aicTest">🔌 ${LPK('اختبار الاتصال وجلب الموديلات', 'Test connection & load models', 'Verbindung testen & Modelle laden')}</button></div><div id="aicsStatus" aria-live="polite" dir="auto"></div>
+      <div class="field"><label>System Prompt</label><textarea class="textarea" id="aicsSystem" rows="3" dir="auto">${cfg.system}</textarea></div>
+      <div class="grid g3"><div class="field"><label>Temperature (0–2)</label><input class="input" id="aicsTemp" type="number" min="0" max="2" step="0.1" value="${cfg.temperature}" placeholder="auto"></div>
+        <div class="field"><label>Max tokens</label><input class="input" id="aicsMax" type="number" min="1" step="1" value="${cfg.maxTokens}" placeholder="auto"></div>
+        <div class="field"><label>${LPK('حد السياق (حرف)', 'Context limit (chars)', 'Kontextlimit (Zeichen)')}</label><input class="input" id="aicsCtx" type="number" min="2000" step="1000" value="${cfg.context}"></div></div>
+      <p class="xs dim">🔒 ${LPK('المفتاح يُحفظ في هذا المتصفح فقط ولا يدخل في المزامنة أو التصدير. لا تستخدم هذا على جهاز مشترك.', 'The key stays in this browser only; it is never synced or exported. Do not use on a shared device.', 'Der Schlüssel bleibt in diesem Browser; er wird nie synchronisiert oder exportiert.')}</p>`,
+    actions: [{ label: t('cancel'), cls: 'ghost' }, { label: t('save'), cls: 'primary', onClick: () => {
+      const v = id => aicEl(id).value.trim(), base = aicBase(v('aicsBase'));
+      let u; try { u = new URL(base); } catch { }
+      if (!u || !/^https?:$/.test(u.protocol)) { toast(LPK('عنوان API غير صحيح', 'Invalid API URL', 'Ungültige API-URL'), 'error'); return false; }
+      if (u.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) { toast(LPK('استخدم https لحماية مفتاحك', 'Use https to protect your key', 'Bitte https verwenden'), 'error'); return false; }
+      const num0 = (id, min, max, d) => { const x = v(id); return x === '' || !isFinite(+x) ? d : clamp(+x, min, max); };
+      if (base !== cfg.base) cfg.models = cfg.pending?.base === base ? cfg.pending.models : [];
+      delete cfg.pending;
+      Object.assign(cfg, { base, model: v('aicsModel') || 'auto', remember: aicEl('aicsRemember').checked, system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context) });
+      aicSaveCfg(); aicSetKey(v('aicsKey'), cfg.remember);
+      const c = aicCur(); if (c) { c.model = cfg.model; aicPut(c); }
+      aicRender(); toast(t('saved'), 'success');
+    } }]
+  });
+};
+ACT.aicTest = async el => {
+  const st = aicEl('aicsStatus'), base = aicEl('aicsBase').value, key = aicEl('aicsKey').value.trim();
+  el.disabled = true; setHTML(st, html`<p class="muted sm mb12">${t('loading')}</p>`);
+  try {
+    const models = await aicFetchModels(base, key);
+    if (aicBase(base) === aicCfg().base) { aicCfg().models = models; aicSaveCfg(); aicRenderHead(); }
+    else aicCfg().pending = { base: aicBase(base), models };
+    setHTML(aicEl('aicsModels'), html`${[...new Set(['auto', ...models])].map(m => html`<option value="${m}"></option>`)}`);
+    setHTML(st, html`<div class="ok">✅ ${LPK('الاتصال يعمل — عدد الموديلات:', 'Connected — models found:', 'Verbunden — Modelle:')} ${models.length}</div>`);
+  } catch (e) { setHTML(st, html`<div class="err">${aicErrText(e.aic || 'network', e.detail)}</div>`); }
+  el.disabled = false;
+};
+const aicFileName = s => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 50) || 'chat';
+const aicJson = list => JSON.stringify({ app: 'focusflow-aichat', version: 1, exportedAt: new Date().toISOString(), conversations: list }, null, 1);
+ACT.aicExport = () => {
+  const c = aicCur(); if (!c) return;
+  const m = modal({ title: t('export'), body: html`<div class="col"><button class="btn" id="aicXmd">📝 Markdown (.md)</button><button class="btn" id="aicXjson">🧩 JSON (${LPK('قابل لإعادة الاستيراد', 're-importable', 'wieder importierbar')})</button></div>`, actions: [{ label: t('close'), cls: 'ghost' }] });
+  $('#aicXmd', m.el).onclick = () => {
+    const system = c.system || aicCfg().system;
+    const md = `# ${aicTitle(c)}\n\n${new Date(c.createdAt).toISOString().slice(0, 10)}\n\n${system ? `> System: ${system.replace(/\n/g, '\n> ')}\n\n` : ''}${c.messages.filter(x => x.content).map(x => `## ${x.role === 'user' ? '👤 User' : `🤖 Assistant${x.model ? ` (${x.model})` : ''}`}\n\n${x.content}`).join('\n\n')}\n`;
+    download(`${aicFileName(aicTitle(c))}.md`, md, 'text/markdown'); m.close();
+  };
+  $('#aicXjson', m.el).onclick = () => { download(`${aicFileName(aicTitle(c))}.json`, aicJson([c])); m.close(); };
+};
+ACT.aicExportAll = () => { if (!AIC.convs.length) return toast(LPK('لا توجد محادثات', 'No chats', 'Keine Chats'), 'warn'); download(`focusflow-chats-${dayKey()}.json`, aicJson(AIC.convs)); };
+ACT.aicImport = () => aicEl('aicFile').click();
+CHG.aicFile = async el => {
+  const f = el.files[0]; el.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== 'focusflow-aichat' || !Array.isArray(j.conversations)) throw 0;
+    await aicLoad(); let n = 0;
+    const str = (v, d = '') => typeof v === 'string' ? v : d, time = v => Number.isFinite(v) && v > 0 && v < 8e15 ? v : Date.now();
+    for (const x of j.conversations) {
+      if (!x || !Array.isArray(x.messages)) continue;
+      const c = { id: uid(), title: str(x.title).slice(0, 120), model: str(x.model, 'auto'), system: str(x.system), createdAt: time(x.createdAt), updatedAt: time(x.updatedAt),
+        messages: x.messages.filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.trim()).map(m => ({ id: uid(), role: m.role, content: m.content, at: time(m.at), model: str(m.model), status: ['stopped', 'length'].includes(m.status) ? m.status : 'ok' })) };
+      /* importing the same backup twice must not duplicate chats */
+      if (AIC.convs.some(o => o.createdAt === c.createdAt && o.title === c.title && o.messages.filter(m => m.content.trim()).length === c.messages.length)) continue;
+      AIC.convs.push(c); await aicPut(c); n++;
+    }
+    aicSort(); if (!AIC.id) aicSelect(AIC.convs[0]?.id || null);
+    aicRender(); toast(`${t('import')}: ${n}`, 'success');
+  } catch { toast(t('import_bad'), 'error'); }
+};
+/* entry points from the rest of the app (note / PDF "AI:" buttons) */
+async function aiRun(kind, text) {
+  closeAI(); go('aichat'); await aicLoad();
+  if (AIC.gen) return toast(LPK('انتظر انتهاء الرد الحالي', 'Wait for the current reply', 'Bitte auf die Antwort warten'), 'warn');
+  aicCreate(); aicSend(`${AI_PROMPTS[kind] || ''}\n\n${(text || '').slice(0, 6000)}`);
+}
+ACT.aicOpenPage = () => { closeAI(); go('aichat'); };
 
 /* ═══ BOOT ═══ */
 document.body.insertAdjacentHTML('beforeend','');
