@@ -6180,20 +6180,22 @@ CHG.grRuleFilter=el=>{GRAMMAR_UI.ruleFilter=el.value;PAGES.grammar.update($('#pa
    streaming · system prompt · export/import · regenerate
 ═══════════════════════════════════════════════════════════ */
 const AIC_DEFAULTS = {
-  base: 'https://freellmapi-test.prod.page/v1', model: 'auto', models: [], remember: true,
+  base: '', model: 'baidu/ernie-5.5-flash-preview:free', models: ['baidu/ernie-5.5-flash-preview:free'], remember: false,
   system: 'You are a helpful study assistant inside FocusFlow Pro. Reply in the same language as the user.',
   temperature: '', maxTokens: '', context: 24000
 };
 const AIC = { cfg: null, convs: [], id: null, loading: null, gen: null, q: '', drafts: {}, db: null, memoryOnly: false };
-const aicCfg = () => AIC.cfg || (AIC.cfg = { ...AIC_DEFAULTS, ...lsGet('aic_cfg', {}) });
+const aicCfg = () => {
+  if (!AIC.cfg) {
+    const saved = lsGet('aic_cfg', {}) || {};
+    AIC.cfg = { ...AIC_DEFAULTS, ...saved };
+    if (!saved.base || /freellmapi-test\.prod\.page/i.test(saved.base) || /^https:\/\/nameless-sound-e130\.zozowhmo21mohamed\.workers\.dev\/?$/i.test(saved.base)) AIC.cfg.base = AIC_DEFAULTS.base;
+    if (!saved.model || !/:free$/.test(saved.model)) AIC.cfg.model = AIC_DEFAULTS.model;
+  }
+  return AIC.cfg;
+};
 const aicSaveCfg = () => lsSet('aic_cfg', AIC.cfg);
-/* The API key lives only in this browser: never in prefs, cloud sync or exports. */
-function aicKey() { try { return sessionStorage.getItem('ff2:aic_key') || lsGet('aic_key', '') || ''; } catch { return lsGet('aic_key', '') || ''; } }
-function aicSetKey(key, remember) {
-  lsDel('aic_key'); try { sessionStorage.removeItem('ff2:aic_key'); } catch { }
-  if (!key) return;
-  if (remember) lsSet('aic_key', key); else try { sessionStorage.setItem('ff2:aic_key', key); } catch { }
-}
+/* Requests go through the Cloudflare Worker; no provider secret is stored in this browser. */
 
 /* ── storage ── */
 function aicOpenDB() {
@@ -6309,7 +6311,7 @@ function aicMd(src, depth = 0) {
 
 /* ── network ── */
 const aicBase = u => String(u || '').trim().replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
-const aicHeaders = key => ({ 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) });
+const aicHeaders = () => ({ 'Content-Type': 'application/json' });
 function aicErr(code, detail = '') { const e = new Error(code); e.aic = code; e.detail = String(detail).slice(0, 300); return e; }
 async function aicHttpError(r) {
   let d = ''; try { const raw0 = await r.text(); try { const j = JSON.parse(raw0); d = j.error?.message || j.message || (typeof j.error === 'string' ? j.error : raw0); } catch { d = raw0; } } catch { }
@@ -6318,10 +6320,11 @@ async function aicHttpError(r) {
 function aicErrText(code, detail) {
   const s = +((code || '').match(/^http-(\d+)/) || [])[1];
   let msg;
-  if (code === 'network') msg = LPK('تعذّر الوصول إلى الخادم. تأكد من الإنترنت ومن عنوان API، ومن أن الخادم يسمح لهذه الصفحة بالاتصال (CORS — في FreeLLMAPI: DASHBOARD_ORIGINS).', 'Cannot reach the server. Check your connection, the API URL, and that the server allows this page (CORS — DASHBOARD_ORIGINS in FreeLLMAPI).', 'Server nicht erreichbar. Verbindung, API-URL und CORS prüfen (DASHBOARD_ORIGINS in FreeLLMAPI).') + ` [origin: ${location.origin}]`;
+  if (code === 'invalid-url') msg = LPK('اكتب رابط Cloudflare Worker من الإعدادات أولاً.', 'Enter your Cloudflare Worker URL in settings first.', 'Gib zuerst deine Cloudflare-Worker-URL in den Einstellungen ein.');
+  else if (code === 'network') msg = LPK('تعذّر الوصول إلى Cloudflare Worker. تأكد من الإنترنت ومن صحة الرابط وإعدادات CORS.', 'Cannot reach the Cloudflare Worker. Check your internet connection, URL, and CORS settings.', 'Cloudflare Worker nicht erreichbar. Internetverbindung, URL und CORS prüfen.') + ` [origin: ${location.origin}]`;
   else if (code === 'timeout') msg = LPK('انتهت مهلة الانتظار دون رد من الخادم.', 'The server took too long to respond.', 'Zeitüberschreitung beim Server.');
   else if (code === 'empty') msg = LPK('وصل رد فارغ. جرّب موديل آخر.', 'The reply was empty. Try another model.', 'Leere Antwort. Anderes Modell wählen.');
-  else if (code === 'bad-response') msg = LPK('رد الخادم غير متوافق. تأكد أن العنوان ينتهي بـ ‎/v1', 'Unexpected response. Check that the URL ends with /v1', 'Unerwartete Antwort. Endet die URL auf /v1?');
+  else if (code === 'bad-response') msg = LPK('رد Cloudflare Worker غير متوافق. تأكد من صحة الرابط وأن الـ Worker يعمل.', 'Unexpected Cloudflare Worker response. Check the URL and make sure the Worker is running.', 'Unerwartete Worker-Antwort. URL prüfen und sicherstellen, dass der Worker läuft.');
   else if (s === 401 || s === 403) msg = LPK('مفتاح API مفقود أو غير صحيح. افتح إعدادات الشات.', 'Missing or invalid API key. Open chat settings.', 'API-Schlüssel fehlt oder ist ungültig.');
   else if (s === 404) msg = LPK('العنوان أو الموديل غير موجود.', 'URL or model not found.', 'URL oder Modell nicht gefunden.');
   else if (s === 413) msg = LPK('المحادثة أطول من المسموح. قلّل حد السياق من الإعدادات.', 'Conversation too long. Lower the context limit in settings.', 'Zu lang. Kontextlimit senken.');
@@ -6330,15 +6333,16 @@ function aicErrText(code, detail) {
   else msg = LPK('فشل الطلب.', 'Request failed.', 'Anfrage fehlgeschlagen.');
   return msg + (s ? ` (HTTP ${s})` : '') + (detail ? ` — ${detail}` : '');
 }
-async function aicFetchModels(base, key) {
+async function aicFetchModels(base) {
+  base = aicBase(base);
+  if (!base) throw aicErr('invalid-url');
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
   try {
-    let r; try { r = await fetch(aicBase(base) + '/models', { headers: aicHeaders(key), signal: ctl.signal }); } catch { throw aicErr(ctl.signal.aborted ? 'timeout' : 'network'); }
+    let r; try { r = await fetch(aicBase(base) + '/', { headers: aicHeaders(), signal: ctl.signal }); } catch { throw aicErr(ctl.signal.aborted ? 'timeout' : 'network'); }
     if (!r.ok) throw await aicHttpError(r);
     let j; try { j = await r.json(); } catch { throw aicErr('bad-response'); }
-    const list = Array.isArray(j) ? j : j.data || j.models;
-    if (!Array.isArray(list)) throw aicErr('bad-response');
-    return [...new Set(list.map(x => typeof x === 'string' ? x : x && x.id).filter(Boolean))].slice(0, 2000);
+    if (j.status !== 'online') throw aicErr('bad-response');
+    return [...new Set([AIC_DEFAULTS.model, ...(aicCfg().models || []).filter(x => /:free$/.test(x))])];
   } finally { clearTimeout(to); }
 }
 /* newest messages first until the character budget is used; the last user turn is always sent */
@@ -6356,11 +6360,13 @@ function aicContext(c, upto) {
 }
 const aicText = v => typeof v === 'string' ? v : Array.isArray(v) ? v.map(p => p?.text || '').join('') : '';
 async function aicStream(body, gen, onDelta) {
-  const cfg = aicCfg(); let timer;
+  const cfg = aicCfg();
+  if (!aicBase(cfg.base)) throw aicErr('invalid-url');
+  let timer;
   const arm = () => { clearTimeout(timer); timer = setTimeout(() => { gen.reason = 'timeout'; gen.ctl.abort(); }, 90000); };
   arm();
   try {
-    const r = await fetch(aicBase(cfg.base) + '/chat/completions', { method: 'POST', headers: aicHeaders(aicKey()), body: JSON.stringify(body), signal: gen.ctl.signal });
+    const r = await fetch(aicBase(cfg.base) + '/', { method: 'POST', headers: aicHeaders(), body: JSON.stringify({ ...body, stream: false }), signal: gen.ctl.signal });
     if (!r.ok) throw await aicHttpError(r);
     const type = r.headers.get('content-type') || '';
     if (type.includes('application/json')) {            /* server ignored stream:true */
@@ -6481,8 +6487,8 @@ function aicRenderMsgs(toBottom) {
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90, c = aicCur();
   const switched = box.dataset.conv !== String(AIC.id); box.dataset.conv = String(AIC.id);
   const keep = box.scrollTop;
-  setHTML(box, c && c.messages.length ? html`${c.messages.map((m, i) => aicMsg(m, i, c))}` : html`<div class="aic-welcome"><div class="aic-logo">🤖</div><h2>${LPK('كيف أساعدك اليوم؟', 'How can I help today?', 'Wie kann ich helfen?')}</h2><p class="muted">${aicKey() ? LPK('محادثاتك محفوظة على هذا الجهاز فقط.', 'Your chats are stored only on this device.', 'Chats werden nur auf diesem Gerät gespeichert.') : LPK('ابدأ بإضافة مفتاح API من الإعدادات.', 'Start by adding your API key in settings.', 'Zuerst den API-Schlüssel in den Einstellungen eintragen.')}</p>
-    <div class="row wrap center">${aicKey() ? '' : html`<button class="btn primary" data-act="aicSettings">⚙️ ${LPK('إعداد الاتصال', 'Set up connection', 'Verbindung einrichten')}</button>`}${[LPK('اشرح لي هذا المفهوم ببساطة: ', 'Explain this concept simply: ', 'Erkläre einfach: '), LPK('اختبرني في موضوع: ', 'Quiz me on: ', 'Frage mich ab zu: '), LPK('ضع لي خطة مذاكرة لـ ', 'Make a study plan for ', 'Lernplan für ')].map(s => html`<button class="chip" data-act="aicSuggest" data-text="${s}">${s}…</button>`)}</div></div>`);
+  setHTML(box, c && c.messages.length ? html`${c.messages.map((m, i) => aicMsg(m, i, c))}` : html`<div class="aic-welcome"><div class="aic-logo">🤖</div><h2>${LPK('كيف أساعدك اليوم؟', 'How can I help today?', 'Wie kann ich helfen?')}</h2><p class="muted">${LPK('محادثاتك محفوظة على هذا الجهاز فقط. الاتصال يتم عبر Cloudflare Worker.', 'Your chats are stored on this device. Requests are routed through the Cloudflare Worker.', 'Chats werden lokal gespeichert. Anfragen laufen über den Cloudflare Worker.')}</p>
+    <div class="row wrap center"><button class="btn primary" data-act="aicSettings">⚙️ ${LPK('إعداد الاتصال', 'Connection settings', 'Verbindungseinstellungen')}</button>${[LPK('اشرح لي هذا المفهوم ببساطة: ', 'Explain this concept simply: ', 'Erkläre einfach: '), LPK('اختبرني في موضوع: ', 'Quiz me on: ', 'Frage mich ab zu: '), LPK('ضع لي خطة مذاكرة لـ ', 'Make a study plan for ', 'Lernplan für ')].map(s => html`<button class="chip" data-act="aicSuggest" data-text="${s}">${s}…</button>`)}</div></div>`);
   box.scrollTop = toBottom || switched || near ? box.scrollHeight : keep;
 }
 function aicRenderStreaming() {
@@ -6579,36 +6585,36 @@ ACT.aicSettings = () => {
   const cfg = aicCfg();
   modal({
     id: 'aicCfgModal', title: LPK('إعدادات AI Chat', 'AI Chat settings', 'KI-Chat Einstellungen'),
-    body: html`<div class="field"><label>${LPK('عنوان API', 'API base URL', 'API-Basis-URL')}</label><input class="input" id="aicsBase" dir="ltr" value="${cfg.base}"></div>
-      <div class="field"><label>API Key</label><input class="input" id="aicsKey" type="password" dir="ltr" autocomplete="off" value="${aicKey()}" placeholder="freellmapi-…"></div>
-      <label class="row sm mb12"><input type="checkbox" id="aicsRemember" ${cfg.remember ? 'checked' : ''}> ${LPK('تذكّر المفتاح على هذا الجهاز', 'Remember the key on this device', 'Schlüssel auf diesem Gerät merken')}</label>
-      <div class="field"><label>${LPK('الموديل الافتراضي', 'Default model', 'Standardmodell')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model}"><datalist id="aicsModels">${['auto', ...cfg.models].map(m => html`<option value="${m}"></option>`)}</datalist></div>
+    body: html`<div class="field"><label>${LPK('عنوان Cloudflare Worker', 'Cloudflare Worker URL', 'Cloudflare-Worker-URL')}</label><input class="input" id="aicsBase" dir="ltr" value="${cfg.base}" placeholder="https://your-worker.workers.dev" autocomplete="url"></div>
+      <p class="xs dim mb12">${LPK('اكتب رابط Cloudflare Worker بنفسك هنا، ثم اختبر الاتصال واحفظه. لا تضع أي API Key في التطبيق.', 'Enter your Cloudflare Worker URL here, then test the connection and save it. Do not enter an API key.', 'Gib hier deine Cloudflare-Worker-URL ein, teste die Verbindung und speichere sie. Keinen API-Schlüssel eingeben.')}</p>
+      <div class="field"><label>${LPK('الموديل المجاني الافتراضي', 'Default free model', 'Kostenloses Standardmodell')}</label><input class="input" id="aicsModel" dir="ltr" list="aicsModels" value="${cfg.model}"><datalist id="aicsModels">${[...new Set([AIC_DEFAULTS.model, ...cfg.models.filter(m => /:free$/.test(m))])].map(m => html`<option value="${m}"></option>`)}</datalist></div>
       <div class="row wrap mb12"><button class="btn sm" data-act="aicTest">🔌 ${LPK('اختبار الاتصال وجلب الموديلات', 'Test connection & load models', 'Verbindung testen & Modelle laden')}</button></div><div id="aicsStatus" aria-live="polite" dir="auto"></div>
       <div class="field"><label>System Prompt</label><textarea class="textarea" id="aicsSystem" rows="3" dir="auto">${cfg.system}</textarea></div>
       <div class="grid g3"><div class="field"><label>Temperature (0–2)</label><input class="input" id="aicsTemp" type="number" min="0" max="2" step="0.1" value="${cfg.temperature}" placeholder="auto"></div>
         <div class="field"><label>Max tokens</label><input class="input" id="aicsMax" type="number" min="1" step="1" value="${cfg.maxTokens}" placeholder="auto"></div>
         <div class="field"><label>${LPK('حد السياق (حرف)', 'Context limit (chars)', 'Kontextlimit (Zeichen)')}</label><input class="input" id="aicsCtx" type="number" min="2000" step="1000" value="${cfg.context}"></div></div>
-      <p class="xs dim">🔒 ${LPK('المفتاح يُحفظ في هذا المتصفح فقط ولا يدخل في المزامنة أو التصدير. لا تستخدم هذا على جهاز مشترك.', 'The key stays in this browser only; it is never synced or exported. Do not use on a shared device.', 'Der Schlüssel bleibt in diesem Browser; er wird nie synchronisiert oder exportiert.')}</p>`,
+      <p class="xs dim">🔒 ${LPK('مفتاح OpenRouter السري محفوظ داخل Cloudflare Worker، وليس داخل التطبيق أو المتصفح.', 'The OpenRouter secret is stored in the Cloudflare Worker, not in the app or browser.', 'Das OpenRouter-Secret ist im Cloudflare Worker gespeichert, nicht in der App oder im Browser.')}</p>`,
     actions: [{ label: t('cancel'), cls: 'ghost' }, { label: t('save'), cls: 'primary', onClick: () => {
       const v = id => aicEl(id).value.trim(), base = aicBase(v('aicsBase'));
       let u; try { u = new URL(base); } catch { }
-      if (!u || !/^https?:$/.test(u.protocol)) { toast(LPK('عنوان API غير صحيح', 'Invalid API URL', 'Ungültige API-URL'), 'error'); return false; }
+      if (!base || !u || !/^https?:$/.test(u.protocol)) { toast(LPK('اكتب رابط Cloudflare Worker أولاً', 'Enter your Cloudflare Worker URL first', 'Gib zuerst deine Cloudflare-Worker-URL ein'), 'error'); return false; }
       if (u.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) { toast(LPK('استخدم https لحماية مفتاحك', 'Use https to protect your key', 'Bitte https verwenden'), 'error'); return false; }
       const num0 = (id, min, max, d) => { const x = v(id); return x === '' || !isFinite(+x) ? d : clamp(+x, min, max); };
       if (base !== cfg.base) cfg.models = cfg.pending?.base === base ? cfg.pending.models : [];
       delete cfg.pending;
-      Object.assign(cfg, { base, model: v('aicsModel') || 'auto', remember: aicEl('aicsRemember').checked, system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context) });
-      aicSaveCfg(); aicSetKey(v('aicsKey'), cfg.remember);
+      Object.assign(cfg, { base, model: v('aicsModel') || AIC_DEFAULTS.model, remember: false, system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context) });
+      aicSaveCfg();
       const c = aicCur(); if (c) { c.model = cfg.model; aicPut(c); }
       aicRender(); toast(t('saved'), 'success');
     } }]
   });
 };
 ACT.aicTest = async el => {
-  const st = aicEl('aicsStatus'), base = aicEl('aicsBase').value, key = aicEl('aicsKey').value.trim();
+  const st = aicEl('aicsStatus'), base = aicEl('aicsBase').value;
+  if (!aicBase(base)) { setHTML(st, html`<div class="err">${LPK('اكتب رابط Cloudflare Worker أولاً.', 'Enter your Cloudflare Worker URL first.', 'Gib zuerst deine Cloudflare-Worker-URL ein.')}</div>`); return; }
   el.disabled = true; setHTML(st, html`<p class="muted sm mb12">${t('loading')}</p>`);
   try {
-    const models = await aicFetchModels(base, key);
+    const models = await aicFetchModels(base);
     if (aicBase(base) === aicCfg().base) { aicCfg().models = models; aicSaveCfg(); aicRenderHead(); }
     else aicCfg().pending = { base: aicBase(base), models };
     setHTML(aicEl('aicsModels'), html`${[...new Set(['auto', ...models])].map(m => html`<option value="${m}"></option>`)}`);
