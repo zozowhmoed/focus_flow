@@ -780,21 +780,8 @@ body:has(#page-aichat.active) .ai-fab{display:none}
   .set-wrap>*{min-width:0}.sr-row{flex-wrap:wrap}.sr-row .ctl{max-width:100%;min-width:0;flex-wrap:wrap}.sw-row{flex-wrap:wrap;max-width:100%}
   .grammar-trsel{max-width:100%;min-width:0}
 }
-
 /* AI action review */
-.ff-action-overlay{position:fixed;inset:0;z-index:10050;background:rgba(3,5,12,.76);display:grid;place-items:center;padding:18px;backdrop-filter:blur(8px)}
-.ff-action-dialog{width:min(620px,100%);max-height:min(82vh,760px);overflow:auto;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:20px;padding:20px;box-shadow:var(--sh2)}
-.ff-action-dialog header,.ff-action-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.ff-action-dialog footer{justify-content:flex-end;margin:18px 0 0}
-.ff-action-list{display:grid;gap:8px;margin:16px 0}
-.ff-action-row{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
-.ff-delete-guard{border:1px solid var(--red);border-radius:12px;padding:14px;margin-top:14px}
-.ff-delete-guard summary{cursor:pointer;font-weight:700;color:var(--red);margin-bottom:10px}
-.ff-delete-details{display:grid;gap:7px;margin:10px 0}
-.ff-approve-line{display:flex;gap:9px;align-items:center;margin:14px 0}
-.ff-undo-bar{position:fixed;z-index:10040;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--bg3);box-shadow:var(--sh2)}
-.ff-action-status{color:var(--red);margin-top:10px;font-size:.9rem}
-
+.ff-action-overlay{position:fixed;inset:0;z-index:10050;background:rgba(3,5,12,.76);display:grid;place-items:center;padding:18px;backdrop-filter:blur(8px)}.ff-action-dialog{width:min(620px,100%);max-height:min(82vh,760px);overflow:auto;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:20px;padding:20px;box-shadow:var(--sh2)}.ff-action-dialog header,.ff-action-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.ff-action-dialog footer{justify-content:flex-end;margin:18px 0 0}.ff-action-list{display:grid;gap:8px;margin:16px 0}.ff-action-row{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}.ff-delete-guard{border:1px solid var(--red);border-radius:12px;padding:14px;margin-top:14px}.ff-delete-guard summary{cursor:pointer;font-weight:700;color:var(--red);margin-bottom:10px}.ff-delete-details{display:grid;gap:7px;margin:10px 0}.ff-approve-line{display:flex;gap:9px;align-items:center;margin:14px 0}.ff-undo-bar{position:fixed;z-index:10040;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--bg3);box-shadow:var(--sh2)}.ff-action-status{color:var(--red);margin-top:10px;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -7557,7 +7544,7 @@ async function aicGenerate(c, previous) {
   c.messages.push(msg); c.updatedAt = Date.now(); aicSort();
   const gen = AIC.gen = { ctl: new AbortController(), reason: '', conv: c.id, msg };
   aicRender(true); aicPut(c);
-  if (ctx.messages[0]?.role === 'system') ctx.messages[0].content += FF_ACTIONS_PROMPT; else ctx.messages.unshift({ role: 'system', content: FF_ACTIONS_PROMPT.trim() });
+  if(ctx.messages[0]?.role==='system')ctx.messages[0].content+=FF_ACTIONS_PROMPT;else ctx.messages.unshift({role:'system',content:FF_ACTIONS_PROMPT.trim()});
    const cfg = aicCfg(), body = { model: c.model || 'auto', messages: ctx.messages, stream: cfg.stream !== false };
   const images = []; let media = false;
   if (cfg.data !== false) {
@@ -8030,119 +8017,54 @@ bootApp().catch(e => { console.error(e); renderAuth(); const b = document.getEle
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
-</script>
 
 /* ═══ FF_AI_ACTIONS_V1 — reviewed AI actions, guarded deletion and undo ═══ */
-const FF_ACTIONS_PROMPT = "\n\n\nFOCUSFLOW APP ACTIONS (IMPORTANT):\nWhen the user asks you to change their FocusFlow workspace, you may propose executable actions.\nAfter your normal helpful explanation, append exactly one fenced block labelled focusflow-actions containing ONLY valid JSON:\n```focusflow-actions\n{\"version\":1,\"actions\":[{\"type\":\"timer_set\",\"minutes\":15},{\"type\":\"task_add\",\"title\":\"Review 20 words\"},{\"type\":\"task_add\",\"title\":\"Practice your grammar mistakes\"}]}\n```\nSupported types: timer_set {minutes:1..180}; task_add {title}; music_play {preset:\"focus\"|\"cafe\"|\"sleep\"|\"nature\"|\"deep\"|\"storm\"}; deck_create {name,words:[{front,back}]}; mindmap_create {title,nodes:[string]}; delete_task {id}; delete_deck {id}; delete_mindmap {id}.\nOnly include actions the user explicitly requested. For new vocabulary groups, use deck_create and include the requested words with meanings in words. For a study plan mind map, use mindmap_create and create meaningful ordered nodes. Do not invent word meanings; ask if unclear. Never claim an action was executed. The app will show a review card and ask the user to execute it.\n";
-let FF_PENDING_PROPOSAL = null;
+const FF_ACTIONS_PROMPT = "\nFOCUSFLOW APP ACTIONS:\nWhen the user asks you to change their FocusFlow workspace, append exactly one fenced block labelled focusflow-actions containing valid JSON:\n```focusflow-actions\n{\"version\":1,\"actions\":[{\"type\":\"timer_set\",\"minutes\":15},{\"type\":\"task_add\",\"title\":\"Review 20 words\"}]}\n```\nSupported types: timer_set {minutes:1..180}; task_add {title}; music_play {preset:\"focus\"|\"cafe\"|\"sleep\"|\"nature\"|\"deep\"|\"storm\"}; deck_create {name,words:[{front,back}]}; mindmap_create {title,nodes:[string]}; delete_task {id}; delete_deck {id}; delete_mindmap {id}.\nOnly include actions explicitly requested. For vocabulary groups use deck_create and include supplied words with meanings; never invent meanings. For a study plan use mindmap_create with meaningful nodes. Never claim execution; the app presents a review card.\n";
 let FF_LAST_UNDO = null;
 function ffExtractProposal(content) {
-  const m = String(content || '').match(/```focusflow-actions\s*([\s\S]*?)\```/i);
+  const m = String(content || '').match(/```focusflow-actions\s*([\s\S]*?)```/i);
   if (!m) return null;
-  try {
-    const p = JSON.parse(m[1]);
-    if (p.version !== 1 || !Array.isArray(p.actions) || !p.actions.length || p.actions.length > 30) return null;
-    const allowed = new Set(['timer_set','task_add','music_play','deck_create','mindmap_create','delete_task','delete_deck','delete_mindmap']);
-    if (p.actions.some(a => !a || !allowed.has(a.type))) return null;
-    return p;
-  } catch { return null; }
+  try { const p=JSON.parse(m[1]); const allowed=new Set(['timer_set','task_add','music_play','deck_create','mindmap_create','delete_task','delete_deck','delete_mindmap']); if(p.version!==1||!Array.isArray(p.actions)||!p.actions.length||p.actions.length>30||p.actions.some(a=>!a||!allowed.has(a.type)))return null; return p; } catch { return null; }
 }
 function ffActionLabel(a) {
-  if (a.type === 'timer_set') return '⏱️ ضبط المؤقت على ' + Math.round(Number(a.minutes)) + ' دقيقة';
-  if (a.type === 'task_add') return '✅ إضافة مهمة: ' + String(a.title || '');
-  if (a.type === 'music_play') return '🎵 تشغيل الموسيقى: ' + String(a.preset || 'focus');
-  if (a.type === 'deck_create') return '📚 إنشاء مجموعة: ' + String(a.name || '') + ' (' + (Array.isArray(a.words) ? a.words.length : 0) + ' كلمة)';
-  if (a.type === 'mindmap_create') return '🧠 إنشاء خريطة ذهنية: ' + String(a.title || '');
-  if (a.type === 'delete_task') return '🗑️ حذف مهمة: ' + (S.tasks.find(x => x.id === a.id)?.title || 'عنصر غير موجود');
-  if (a.type === 'delete_deck') return '🗑️ حذف مجموعة: ' + (S.decks.find(x => x.id === a.id)?.name || 'عنصر غير موجود');
-  if (a.type === 'delete_mindmap') return '🗑️ حذف خريطة: ' + (S.mindmaps.find(x => x.id === a.id)?.title || 'عنصر غير موجود');
+  if(a.type==='timer_set')return '⏱️ ضبط المؤقت على '+Math.round(Number(a.minutes))+' دقيقة';
+  if(a.type==='task_add')return '✅ إضافة مهمة: '+String(a.title||'');
+  if(a.type==='music_play')return '🎵 تشغيل الموسيقى: '+String(a.preset||'focus');
+  if(a.type==='deck_create')return '📚 إنشاء مجموعة: '+String(a.name||'')+' ('+(Array.isArray(a.words)?a.words.length:0)+' كلمة)';
+  if(a.type==='mindmap_create')return '🧠 إنشاء خريطة ذهنية: '+String(a.title||'');
+  if(a.type==='delete_task')return '🗑️ حذف مهمة: '+(S.tasks.find(x=>x.id===a.id)?.title||'عنصر غير موجود');
+  if(a.type==='delete_deck')return '🗑️ حذف مجموعة: '+(S.decks.find(x=>x.id===a.id)?.name||'عنصر غير موجود');
+  if(a.type==='delete_mindmap')return '🗑️ حذف خريطة: '+(S.mindmaps.find(x=>x.id===a.id)?.title||'عنصر غير موجود');
   return a.type;
 }
-function ffActionIsDelete(a) { return a.type.startsWith('delete_'); }
-function ffProposalCard(msg) {
-  const p = ffExtractProposal(msg.content);
-  if (!p) return '';
-  return html`<button class="btn primary sm" data-act="ffProposalPreview" data-id="${msg.id}">⚡ مراجعة وتنفيذ أوامر FocusFlow (${p.actions.length})</button>`;
+const ffIsDelete=a=>a.type.startsWith('delete_');
+function ffProposalCard(msg){const p=ffExtractProposal(msg.content);return p?html`<button class="btn primary sm" data-act="ffProposalPreview" data-id="${msg.id}">⚡ مراجعة وتنفيذ أوامر FocusFlow (${p.actions.length})</button>`:'';}
+function ffProposalModal(proposal) {
+ const overlay=document.createElement('div');overlay.className='ff-action-overlay';
+ overlay.innerHTML='<section class="ff-action-dialog" role="dialog" aria-modal="true"><header><b>مراجعة أوامر FocusFlow</b><button type="button" class="btn ghost ico" data-close>✕</button></header><p class="muted">راجع التغييرات. لن يحدث شيء قبل ضغط «تنفيذ».</p><div class="ff-action-list"></div><div class="ff-delete-guard" hidden><details open><summary>تفاصيل العناصر التي سيتم حذفها</summary><div class="ff-delete-details"></div></details><label class="ff-approve-line"><input type="checkbox" id="ffDeleteCheck"> قرأت التفاصيل وأوافق عليها</label><label class="field"><span>اكتب كلمة موافق لتأكيد الحذف</span><input class="input" id="ffDeleteWord" autocomplete="off" placeholder="موافق"></label></div><footer><button class="btn" data-close>إلغاء</button><button class="btn primary" data-run>تنفيذ</button></footer><div class="ff-action-status" aria-live="polite"></div></section>';
+ const list=overlay.querySelector('.ff-action-list');proposal.actions.forEach((a,i)=>{const row=document.createElement('div');row.className='ff-action-row';row.textContent=(i+1)+'. '+ffActionLabel(a);list.appendChild(row);});
+ const dels=proposal.actions.filter(ffIsDelete);if(dels.length){overlay.querySelector('.ff-delete-guard').hidden=false;const box=overlay.querySelector('.ff-delete-details');dels.forEach(a=>{const d=document.createElement('div');d.textContent='• '+ffActionLabel(a);box.appendChild(d);});}
+ const close=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close]'))close();});
+ overlay.querySelector('[data-run]').addEventListener('click',async()=>{const status=overlay.querySelector('.ff-action-status');if(dels.length&&(!overlay.querySelector('#ffDeleteCheck').checked||overlay.querySelector('#ffDeleteWord').value.trim()!=='موافق')){status.textContent='لتأكيد الحذف: اقرأ التفاصيل وحدد مربع الموافقة واكتب «موافق».';return;}const b=overlay.querySelector('[data-run]');b.disabled=true;status.textContent='جارٍ التنفيذ…';try{await ffExecuteProposal(proposal);close();toast('✅ تم تنفيذ أوامر FocusFlow','success');}catch(e){console.error('[ff-actions]',e);status.textContent='تعذّر التنفيذ: '+(e.message||e);b.disabled=false;}});
+ document.body.appendChild(overlay);
 }
-function ffProposalModal(proposal, msgId) {
-  const overlay = document.createElement('div');
-  overlay.className = 'ff-action-overlay';
-  overlay.innerHTML = '<section class="ff-action-dialog" role="dialog" aria-modal="true" aria-labelledby="ffActionTitle"><header><b id="ffActionTitle">مراجعة أوامر FocusFlow</b><button type="button" class="btn ghost ico" data-close>✕</button></header><p class="muted">راجع كل التغييرات قبل تنفيذها. لن يحدث أي تغيير قبل ضغط «تنفيذ».</p><div class="ff-action-list"></div><div class="ff-delete-guard" hidden><details open><summary>تفاصيل العناصر التي سيتم حذفها</summary><div class="ff-delete-details"></div></details><label class="ff-approve-line"><input type="checkbox" id="ffDeleteCheck"> قرأت تفاصيل الحذف وأوافق عليها</label><label class="field"><span>اكتب كلمة موافق لتأكيد الحذف</span><input class="input" id="ffDeleteWord" autocomplete="off" placeholder="موافق"></label></div><footer><button class="btn" data-close>إلغاء</button><button class="btn primary" data-run>تنفيذ</button></footer><div class="ff-action-status" aria-live="polite"></div></section>';
-  const list = overlay.querySelector('.ff-action-list');
-  proposal.actions.forEach((a, i) => { const row = document.createElement('div'); row.className='ff-action-row'; row.textContent=(i+1)+'. '+ffActionLabel(a); list.appendChild(row); });
-  const deletes = proposal.actions.filter(ffActionIsDelete);
-  if (deletes.length) {
-    const guard=overlay.querySelector('.ff-delete-guard'); guard.hidden=false;
-    const details=overlay.querySelector('.ff-delete-details');
-    deletes.forEach(a=>{const d=document.createElement('div');d.textContent='• '+ffActionLabel(a);details.appendChild(d);});
-  }
-  const close=()=>overlay.remove();
-  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close]'))close();});
-  overlay.querySelector('[data-run]').addEventListener('click',async()=>{
-    const status=overlay.querySelector('.ff-action-status');
-    if(deletes.length && (!overlay.querySelector('#ffDeleteCheck').checked || overlay.querySelector('#ffDeleteWord').value.trim()!=='موافق')) {
-      status.textContent='لتأكيد الحذف: اقرأ التفاصيل، وحدد مربع الموافقة، واكتب «موافق».'; return;
-    }
-    const btn=overlay.querySelector('[data-run]');btn.disabled=true;status.textContent='جارٍ تنفيذ الأوامر…';
-    try { await ffExecuteProposal(proposal); status.textContent='تم تنفيذ الأوامر.'; close(); toast('✅ تم تنفيذ أوامر FocusFlow','success'); }
-    catch(e){console.error('[ff-actions]',e);status.textContent='تعذّر إكمال التنفيذ: '+(e.message||e);btn.disabled=false;}
-  });
-  document.body.appendChild(overlay);
+async function ffExecuteProposal(proposal){
+ const undo=[];
+ for(const a of proposal.actions){
+  if(a.type==='timer_set'){const n=Math.round(Number(a.minutes));if(!Number.isFinite(n)||n<1||n>180)throw Error('مدة المؤقت يجب أن تكون بين 1 و180 دقيقة');const old={mode:TM.mode,remaining:TM.remaining,total:TM.total};if(TM.running)await pauseTimer();TM.mode='focus';TM.running=false;TM.endAt=0;TM.total=TM.remaining=n*60;TM.sessionStart=0;TM.sessionId=null;await persistTimer();renderTimerUI();bus.emit('timer');undo.unshift(async()=>{if(TM.running)await pauseTimer();Object.assign(TM,old);TM.running=false;TM.endAt=0;TM.sessionStart=0;TM.sessionId=null;await persistTimer();renderTimerUI();});}
+  else if(a.type==='task_add'){const title=String(a.title||'').trim();if(!title)throw Error('عنوان المهمة فارغ');const x=await addTask({title});undo.unshift(async()=>{await DB.del('tasks',x.id);S.tasks=S.tasks.filter(y=>y.id!==x.id);touch('tasks');});}
+  else if(a.type==='music_play'){if(!MIX_PRESETS[a.preset])throw Error('قائمة الموسيقى غير معروفة');const old={...(S.prefs.mix||{})};ac();applyMix(MIX_PRESETS[a.preset]);undo.unshift(async()=>applyMix(old));}
+  else if(a.type==='deck_create'){const name=String(a.name||'').trim();if(!name)throw Error('اسم المجموعة فارغ');const deck=await newDeckQuick(name),cards=[];for(const w of (Array.isArray(a.words)?a.words:[]).slice(0,200)){const f=String(w.front||'').trim(),b=String(w.back||'').trim();if(f&&b){const c=await addCard(deck.id,f,b);if(c)cards.push(c);}}undo.unshift(async()=>{for(const c of cards){await DB.del('cards',c.id);S.cards=S.cards.filter(y=>y.id!==c.id);}if(!S.cards.some(y=>y.deckId===deck.id)){await DB.del('decks',deck.id);S.decks=S.decks.filter(y=>y.id!==deck.id);}touch('cards');touch('decks');});}
+  else if(a.type==='mindmap_create'){const title=String(a.title||'خطة مذاكرة').trim(),m=newMindmapObject(title),nodes=(Array.isArray(a.nodes)?a.nodes:[]).slice(0,40).map(x=>String(x||'').trim()).filter(Boolean);nodes.forEach((v,i)=>m.nodes.push({id:uid(),text:v,x:140+i%4*260,y:260+Math.floor(i/4)*150,width:190}));for(let i=1;i<m.nodes.length;i++)m.edges.push({id:uid(),from:m.nodes[0].id,to:m.nodes[i].id,color:'',width:3,curve:.42,label:''});await saveMindmap(m,true);MM.selectedId=m.id;undo.unshift(async()=>{await DB.del('mindmaps',m.id);S.mindmaps=S.mindmaps.filter(x=>x.id!==m.id);MM.selectedId=S.mindmaps[0]?.id||null;touch('mindmaps');});}
+  else if(a.type==='delete_task'){const x=S.tasks.find(y=>y.id===a.id);if(!x)throw Error('المهمة غير موجودة');await DB.del('tasks',x.id);S.tasks=S.tasks.filter(y=>y.id!==x.id);touch('tasks');undo.unshift(async()=>DB.put('tasks',x));}
+  else if(a.type==='delete_deck'){const x=S.decks.find(y=>y.id===a.id);if(!x)throw Error('المجموعة غير موجودة');const cards=S.cards.filter(y=>y.deckId===x.id);for(const c of cards)await DB.del('cards',c.id);await DB.del('decks',x.id);S.cards=S.cards.filter(y=>y.deckId!==x.id);S.decks=S.decks.filter(y=>y.id!==x.id);touch('cards');touch('decks');undo.unshift(async()=>{await DB.put('decks',x);for(const c of cards)await DB.put('cards',c);});}
+  else if(a.type==='delete_mindmap'){const x=S.mindmaps.find(y=>y.id===a.id);if(!x)throw Error('الخريطة غير موجودة');await DB.del('mindmaps',x.id);S.mindmaps=S.mindmaps.filter(y=>y.id!==x.id);touch('mindmaps');undo.unshift(async()=>DB.put('mindmaps',x));}
+ }
+ FF_LAST_UNDO=undo;let bar=document.getElementById('ffUndoBar');if(!bar){bar=document.createElement('div');bar.id='ffUndoBar';bar.className='ff-undo-bar';document.body.appendChild(bar);}bar.innerHTML='<span>تم تنفيذ التغييرات</span><button type="button" class="btn sm" id="ffUndoButton">↶ تراجع</button>';document.getElementById('ffUndoButton').onclick=async()=>{for(const fn of FF_LAST_UNDO||[])await fn();FF_LAST_UNDO=null;bar.remove();toast('↶ تم التراجع عن التغييرات','success');};['tasks','cards','mindmaps'].forEach(k=>PAGES[k]?.update?.(document.getElementById('page-'+k)));
 }
-async function ffExecuteProposal(proposal) {
-  const undo=[];
-  for (const a of proposal.actions) {
-    if (a.type==='timer_set') {
-      const mins=Math.round(Number(a.minutes)); if(!Number.isFinite(mins)||mins<1||mins>180) throw new Error('مدة المؤقت يجب أن تكون بين دقيقة و180 دقيقة');
-      const before={mode:TM.mode,running:TM.running,remaining:TM.remaining,total:TM.total};
-      if(TM.running) await pauseTimer();
-      TM.mode='focus';TM.running=false;TM.endAt=0;TM.total=TM.remaining=mins*60;TM.sessionStart=0;TM.sessionId=null;
-      await persistTimer();renderTimerUI();bus.emit('timer');
-      undo.unshift(async()=>{if(TM.running)await pauseTimer();Object.assign(TM,before);TM.endAt=0;TM.sessionStart=0;TM.sessionId=null;await persistTimer();renderTimerUI();});
-    } else if(a.type==='task_add') {
-      const title=String(a.title||'').trim();if(!title)throw new Error('عنوان المهمة فارغ');
-      const item=await addTask({title});undo.unshift(async()=>{await DB.del('tasks',item.id);S.tasks=S.tasks.filter(x=>x.id!==item.id);touch('tasks');});
-    } else if(a.type==='music_play') {
-      if(!MIX_PRESETS[a.preset])throw new Error('قائمة موسيقى غير معروفة');
-      ac();const before={...(S.prefs.mix||{})};applyMix(MIX_PRESETS[a.preset]);undo.unshift(async()=>applyMix(before));
-    } else if(a.type==='deck_create') {
-      const name=String(a.name||'').trim();if(!name)throw new Error('اسم المجموعة فارغ');
-      const deck=await newDeckQuick(name);const created=[];
-      for(const w of (Array.isArray(a.words)?a.words:[]).slice(0,200)){const front=String(w.front||'').trim(),back=String(w.back||'').trim();if(front&&back){const c=await addCard(deck.id,front,back);if(c)created.push(c);}}
-      undo.unshift(async()=>{for(const c of created){await DB.del('cards',c.id);S.cards=S.cards.filter(x=>x.id!==c.id);}if(!S.cards.some(c=>c.deckId===deck.id)){await DB.del('decks',deck.id);S.decks=S.decks.filter(x=>x.id!==deck.id);}touch('cards');touch('decks');});
-    } else if(a.type==='mindmap_create') {
-      const title=String(a.title||'خطة مذاكرة').trim(),map=newMindmapObject(title);
-      const nodes=(Array.isArray(a.nodes)?a.nodes:[]).slice(0,40).map(x=>String(x||'').trim()).filter(Boolean);
-      nodes.forEach((v,i)=>map.nodes.push({id:uid(),text:v,x:140+(i%4)*260,y:260+Math.floor(i/4)*150,width:190}));
-      for(let i=1;i<map.nodes.length;i++)map.edges.push({id:uid(),from:map.nodes[0].id,to:map.nodes[i].id,color:'',width:3,curve:.42,label:''});
-      await saveMindmap(map,true);MM.selectedId=map.id;undo.unshift(async()=>{await DB.del('mindmaps',map.id);S.mindmaps=S.mindmaps.filter(x=>x.id!==map.id);MM.selectedId=S.mindmaps[0]?.id||null;touch('mindmaps');});
-    } else if(a.type==='delete_task') {
-      const item=S.tasks.find(x=>x.id===a.id);if(!item)throw new Error('المهمة المطلوب حذفها غير موجودة');
-      await DB.del('tasks',item.id);S.tasks=S.tasks.filter(x=>x.id!==item.id);touch('tasks');undo.unshift(async()=>{await DB.put('tasks',item);});
-    } else if(a.type==='delete_deck') {
-      const deck=S.decks.find(x=>x.id===a.id);if(!deck)throw new Error('المجموعة المطلوب حذفها غير موجودة');
-      const cards=S.cards.filter(x=>x.deckId===deck.id);for(const c of cards)await DB.del('cards',c.id);await DB.del('decks',deck.id);
-      S.cards=S.cards.filter(x=>x.deckId!==deck.id);S.decks=S.decks.filter(x=>x.id!==deck.id);touch('cards');touch('decks');
-      undo.unshift(async()=>{await DB.put('decks',deck);for(const c of cards)await DB.put('cards',c);});
-    } else if(a.type==='delete_mindmap') {
-      const map=S.mindmaps.find(x=>x.id===a.id);if(!map)throw new Error('الخريطة المطلوب حذفها غير موجودة');
-      await DB.del('mindmaps',map.id);S.mindmaps=S.mindmaps.filter(x=>x.id!==map.id);touch('mindmaps');
-      undo.unshift(async()=>DB.put('mindmaps',map));
-    }
-  }
-  FF_LAST_UNDO=undo;
-  let bar=document.getElementById('ffUndoBar');if(!bar){bar=document.createElement('div');bar.id='ffUndoBar';bar.className='ff-undo-bar';document.body.appendChild(bar);}
-  bar.innerHTML='<span>تم تنفيذ التغييرات</span><button type="button" class="btn sm" id="ffUndoButton">↶ تراجع</button>';
-  document.getElementById('ffUndoButton').onclick=async()=>{const actions=FF_LAST_UNDO||[];for(const fn of actions)await fn();FF_LAST_UNDO=null;bar.remove();toast('↶ تم التراجع عن التغييرات','success');};
-  ['tasks','cards','mindmaps'].forEach(k=>{if(PAGES[k]?.update)PAGES[k].update(document.getElementById('page-'+k));});
-  renderDashboard?.();
-}
-ACT.ffProposalPreview=el=>{
-  const c=aicCur(),msg=c?.messages.find(x=>x.id===el.dataset.id),p=msg&&ffExtractProposal(msg.content);
-  if(!p)return toast('لم أجد أوامر قابلة للتنفيذ في هذا الرد','warn');
-  ffProposalModal(p,msg.id);
-};
+ACT.ffProposalPreview=el=>{const c=aicCur(),m=c?.messages.find(x=>x.id===el.dataset.id),p=m&&ffExtractProposal(m.content);if(!p)return toast('لم أجد أوامر قابلة للتنفيذ','warn');ffProposalModal(p);};
 /* ═══ END FF_AI_ACTIONS_V1 ═══ */
 
+</script>
 </body>
 </html>
