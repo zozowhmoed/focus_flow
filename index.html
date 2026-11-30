@@ -737,6 +737,49 @@ body:has(#page-aichat.active) .ai-fab{display:none}
 .aic-dl{padding:4px 6px;border-radius:8px}.aic-dl:hover{background:var(--surface3)}
 .aic-full{max-width:100%;max-height:65vh;display:block;margin:auto;border-radius:10px}
 .aic-msg.user .aic-file{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.25);color:#fff}.aic-msg.user .aic-file .aic-chip-t small{color:rgba(255,255,255,.82)}
+
+/* ═══ compass width and quick bar ═══ */
+.ai-panel.command-mode{width:min(var(--ai-w,540px),100%)}
+.ai-panel.resizing{transition:none;user-select:none}
+.ai-resize{position:absolute;inset-block:0;inset-inline-start:0;width:14px;z-index:5;cursor:ew-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+.ai-resize::after{content:'';width:5px;height:54px;border-radius:5px;background:var(--border2);transition:background .15s,height .15s}
+.ai-resize:hover::after,.ai-resize:focus-visible::after,.ai-panel.resizing .ai-resize::after{background:var(--accent);height:90px}
+.ai-qwrap{display:flex;align-items:center;flex:none;min-width:0;padding-inline:8px}
+.ai-qwrap:has(.ai-quick:empty){display:none}
+.ai-panel .ai-qwrap .ai-quick{flex:1;min-width:0;padding:8px 4px;cursor:grab;overscroll-behavior-x:contain;touch-action:pan-x;user-select:none}
+.ai-qarrow{display:none;flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);font-size:1.25rem;line-height:1;align-items:center;justify-content:center}
+.ai-qarrow:hover{background:var(--accent-soft);border-color:var(--accent)}
+.ai-qwrap.over .ai-qarrow{display:inline-flex}
+@media(max-width:600px){.ai-resize{display:none}.ai-panel.command-mode{width:100%}}
+/* ═══ settings tabs on small screens: a wrapping row that scrolls away with the page ═══ */
+@media(max-width:800px){
+  .set-wrap{grid-template-columns:minmax(0,1fr)}
+  .set-nav{position:static;flex-direction:row;flex-wrap:wrap;overflow:visible;align-self:stretch}
+  .set-nav button{white-space:nowrap;border:1px solid var(--border);text-align:center;flex:1 1 auto}
+}
+/* ═══ writing practice on small screens: above / below only ═══ */
+.btn.write-stack-switch{display:none}
+@media(max-width:900px){
+  .btn.write-layout-switch,.btn.write-position-switch{display:none}
+  .btn.write-stack-switch{display:inline-flex}
+  .write-workspace,.write-workspace.side-by-side{display:flex;flex-direction:column;align-items:stretch}
+  .write-workspace.words-bottom .write-work-prompts{order:2}
+  .write-work-panel .write-answer-list{max-height:42vh}
+  .write-work-input .write-answer{min-height:240px}
+}
+/* ═══ narrow phones: the top bar must fit, otherwise every page and panel gets wider than the screen ═══ */
+@media(max-width:480px){
+  .topbar{gap:6px;padding-inline:10px}
+  .top-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
+  .top-right{flex:none;gap:2px}
+  .topbar .btn.ico{width:34px;min-width:34px;height:34px;padding:0}
+  .top-right [data-act*="ullscreen"],.top-right [data-act*="ullScreen"]{display:none}
+}
+@media(max-width:360px){.bottom-nav{padding-inline:2px}.bottom-nav .bn{flex:1 1 0;min-width:0;padding-inline:1px}.bottom-nav .bn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.62rem}}
+@media(max-width:480px){
+  .set-wrap>*{min-width:0}.sr-row{flex-wrap:wrap}.sr-row .ctl{max-width:100%;min-width:0;flex-wrap:wrap}.sw-row{flex-wrap:wrap;max-width:100%}
+  .grammar-trsel{max-width:100%;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -758,8 +801,9 @@ body:has(#page-aichat.active) .ai-fab{display:none}
   <nav class="bottom-nav" id="bottomNav"></nav>
   <button class="ai-fab" id="fabAI" data-act="aiOpen">🧭</button>
   <aside class="ai-panel" id="aiPanel" aria-label="AI">
+    <div class="ai-resize" id="aiResize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize panel" title="⇔"></div>
     <div class="ai-h"><div class="av">🧭</div><div class="grow aic-title"><b id="aiTitle">Study guide</b><small id="aiSub" dir="auto"></small></div><button class="btn ghost ico" data-act="aiClear" aria-label="New chat" title="New chat">＋</button><button class="btn ghost ico" data-act="aicOpenPage" aria-label="Open full chat" title="Open full chat">⤢</button><button class="btn ghost ico" data-act="aicSettings" aria-label="Settings" title="Settings">⚙️</button><button class="btn ghost ico" data-act="closeAI" aria-label="Close">✕</button></div>
-    <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div><div class="ai-quick" id="aiQuick"></div><div class="ai-command-menu" id="aiCommandMenu" hidden></div><div class="aic-att" id="aiAtt" hidden></div>
+    <div class="ai-msgs" id="aiMsgs" aria-live="polite"></div><div class="ai-qwrap"><button type="button" class="ai-qarrow" data-act="aiQuickScroll" data-d="-1" aria-label="Scroll back" title="◀">‹</button><div class="ai-quick" id="aiQuick"></div><button type="button" class="ai-qarrow" data-act="aiQuickScroll" data-d="1" aria-label="Scroll forward" title="▶">›</button></div><div class="ai-command-menu" id="aiCommandMenu" hidden></div><div class="aic-att" id="aiAtt" hidden></div>
     <div class="ai-in"><button class="btn ghost ico" data-act="aicAttachPick" aria-label="Attach" title="Attach">📎</button><button class="btn ai-command-toggle" data-act="aiCommandsToggle" aria-label="Show commands" title="Show commands">/</button><input class="input" id="aiIn" dir="auto" data-in="aiCommandInput" data-enter="aiSend" autocomplete="off"><button class="btn primary" id="aiSendBtn" data-act="aiSend" aria-label="Send">➤</button></div>
   </aside>
 </div>
@@ -4666,7 +4710,7 @@ ACT.mcqExit = () => {
 ACT.mcqReviewWrong = () => { const cards = MCQ.results.filter(r => !r.correct).map(r => getCard(r.id)).filter(Boolean); startReview(cards, false); };
 ACT.cardsRetryQuiz = () => ACT.cardsStartQuiz({ dataset: { deck: MCQ.scope === 'all' ? '' : MCQ.scope } });
 
-const WRITE = { deckId: '', side: 'auto', mode: 'selected', layout: 'side', promptSide: 'right', entries: [], rawAnswers: '', results: [], checking: false };
+const WRITE = { deckId: '', side: 'auto', mode: 'selected', layout: 'side', promptSide: 'right', stack: 'top', entries: [], rawAnswers: '', results: [], checking: false };
 const DE_DICT_CACHE = new Map();
 function cleanStudyText(v) { return String(v || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); }
 function articleParts(value) {
@@ -4804,9 +4848,9 @@ function renderGermanWriting(el) {
   }
   const rows = WRITE.entries.map((e, i) => html`<div class="write-row"><div class="write-prompt"><b>${i + 1}.</b> <div class="write-reference" dir="auto">${e.solo ? e.target : e.prompt}</div>${e.meaning ? html`<div class="write-meaning" dir="auto">💡 ${e.meaning}</div>` : ''}<div class="xs dim mt4">${e.solo ? t('rv_copy_this') : (e.side === 'front' ? t('rv_front') : t('rv_back_side'))}</div></div><div class="write-status">${WRITE.results[i] ? (WRITE.results[i].hasErrors ? t('rv_wrong') : t('rv_correct')) : '—'}</div></div>`);
   const pageDir = document.documentElement.dir || 'ltr';
-  setHTML(el, html`<div class="tool-panel"><div class="tool-panel-head"><div><button class="btn ghost sm" data-act="cardsBack">← ${t('rv_back')}</button><h2 class="mt8">✍️ ${t('rv_write')}</h2><p class="muted sm">${t('rv_write_instructions')}</p><p class="write-status">${t('rv_dictionary')}: <a href="https://de.wiktionary.org" target="_blank" rel="noopener noreferrer">Wiktionary</a> · الفحص هنا لأداة التعريف الأساسية der/die/das، وليس لتصريف الحالات داخل الجمل.</p></div><div class="row wrap end"><span class="badge">${WRITE.entries.length} ${t('rv_words')}</span><button class="btn sm write-layout-switch" data-act="writeLayoutToggle" title="${WRITE.layout === 'side' ? t('rv_layout_switch_to_stack') : t('rv_layout_switch_to_side')}">${WRITE.layout === 'side' ? t('rv_layout_switch_to_stack') : t('rv_layout_switch_to_side')}</button>${WRITE.layout === 'side' ? html`<button class="btn sm write-position-switch" data-act="writePromptSideToggle" title="${WRITE.promptSide === 'right' ? t('rv_words_move_left') : t('rv_words_move_right')}">${WRITE.promptSide === 'right' ? t('rv_words_move_left') : t('rv_words_move_right')}</button>` : ''}</div></div>
+  setHTML(el, html`<div class="tool-panel"><div class="tool-panel-head"><div><button class="btn ghost sm" data-act="cardsBack">← ${t('rv_back')}</button><h2 class="mt8">✍️ ${t('rv_write')}</h2><p class="muted sm">${t('rv_write_instructions')}</p><p class="write-status">${t('rv_dictionary')}: <a href="https://de.wiktionary.org" target="_blank" rel="noopener noreferrer">Wiktionary</a> · الفحص هنا لأداة التعريف الأساسية der/die/das، وليس لتصريف الحالات داخل الجمل.</p></div><div class="row wrap end"><span class="badge">${WRITE.entries.length} ${t('rv_words')}</span><button class="btn sm write-stack-switch" data-act="writeStackToggle">${WRITE.stack === 'top' ? LPK('⬇️ انقل الكلمات لأسفل', '⬇️ Move words below', '⬇️ Wörter nach unten') : LPK('⬆️ انقل الكلمات لأعلى', '⬆️ Move words above', '⬆️ Wörter nach oben')}</button><button class="btn sm write-layout-switch" data-act="writeLayoutToggle" title="${WRITE.layout === 'side' ? t('rv_layout_switch_to_stack') : t('rv_layout_switch_to_side')}">${WRITE.layout === 'side' ? t('rv_layout_switch_to_stack') : t('rv_layout_switch_to_side')}</button>${WRITE.layout === 'side' ? html`<button class="btn sm write-position-switch" data-act="writePromptSideToggle" title="${WRITE.promptSide === 'right' ? t('rv_words_move_left') : t('rv_words_move_right')}">${WRITE.promptSide === 'right' ? t('rv_words_move_left') : t('rv_words_move_right')}</button>` : ''}</div></div>
     <div class="card"><div class="write-legend"><span><i style="background:var(--red-soft);border:1px solid var(--red)"></i>${t('rv_spelling')} / ${t('rv_article_wrong')}</span><span><i style="background:var(--yellow-soft);border:1px solid var(--yellow)"></i>${t('rv_umlaut')}</span></div>
-      <div class="write-workspace ${WRITE.layout === 'side' ? 'side-by-side ' + (WRITE.promptSide === 'left' ? 'words-left' : 'words-right') : 'stacked'}" dir="ltr">
+      <div class="write-workspace ${WRITE.layout === 'side' ? 'side-by-side ' + (WRITE.promptSide === 'left' ? 'words-left' : 'words-right') : 'stacked'} ${WRITE.stack === 'bottom' ? 'words-bottom' : ''}" dir="ltr">
         <section class="write-work-panel write-work-prompts" dir="${pageDir}">
           <div class="write-panel-title">${t('rv_words')}</div>
           <div class="write-answer-list">${WRITE.entries.map((e, i) => html`<div class="write-row"><div class="write-prompt"><b>${i + 1}.</b><div class="write-reference" dir="auto">${e.solo ? e.target : e.prompt}</div>${e.meaning ? html`<div class="write-meaning" dir="auto">💡 ${e.meaning}</div>` : ''}<div class="xs dim mt4">${e.solo ? t('rv_copy_this') : (e.side === 'front' ? t('rv_front') : t('rv_back_side'))}</div></div><div class="write-status">${e.solo ? t('rv_write') : (e.side === 'front' ? t('rv_front') : t('rv_back_side'))}</div></div>`)}</div>
@@ -4844,6 +4888,7 @@ INP.writeInput = el => {
 };
 document.addEventListener('scroll', e => { if (e.target && e.target.id === 'writingAnswers') { const g = document.getElementById('writeGutter'); if (g) g.style.transform = `translateY(${-e.target.scrollTop}px)`; } }, true);
 ACT.writeReset = () => { WRITE.rawAnswers = ''; WRITE.results = []; renderGermanWriting($('#page-cards')); }; ACT.writeLayoutToggle = () => { const area = $('#writingAnswers'); if (area) WRITE.rawAnswers = area.value; WRITE.layout = WRITE.layout === 'side' ? 'stacked' : 'side'; renderGermanWriting($('#page-cards')); }; ACT.writePromptSideToggle = () => { const area = $('#writingAnswers'); if (area) WRITE.rawAnswers = area.value; WRITE.promptSide = WRITE.promptSide === 'right' ? 'left' : 'right'; renderGermanWriting($('#page-cards')); };
+ACT.writeStackToggle = () => { const area = $('#writingAnswers'); if (area) WRITE.rawAnswers = area.value; WRITE.stack = WRITE.stack === 'top' ? 'bottom' : 'top'; renderGermanWriting($('#page-cards')); };
 ACT.writeCheck = async () => {
   const area = $('#writingAnswers'); if (!area || WRITE.checking) return;
   WRITE.rawAnswers = area.value; WRITE.checking = true; WRITE.results = [];
@@ -7167,6 +7212,58 @@ ACT.aicDlCode = el => {
 };
 ACT.aicMsgDl = el => { const m = aicFind(el.dataset.id); if (m) download(`${aicFileName(aicTitle(aicCur()))}-reply.md`, m.content, 'text/markdown'); };
 function aicFilesReset() { AIC.att = {}; AF.urls.forEach(u => URL.revokeObjectURL(u)); AF.urls.clear(); AF.mem?.clear(); aicRenderAtt(); }
+
+/* ═══ compass: adjustable width + quick-command bar that can always be scrolled ═══ */
+const AIW = { min: 340, max: 960, def: 540 };
+const aiRtl = () => document.documentElement.dir === 'rtl';
+function aiSetWidth(w, save) {
+  const root = document.documentElement.style;
+  if (!w) root.removeProperty('--ai-w');
+  else { w = Math.round(Math.max(AIW.min, Math.min(AIW.max, w, window.innerWidth))); root.setProperty('--ai-w', w + 'px'); }
+  if (save) { if (w) lsSet('ai_w', w); else lsDel('ai_w'); }
+}
+aiSetWidth(+lsGet('ai_w') || 0);
+document.addEventListener('pointerdown', e => {
+  const grip = e.target.closest?.('#aiResize'); if (!grip || e.button) return;
+  e.preventDefault();
+  const panel = grip.closest('#aiPanel'); let w = 0;
+  panel.classList.add('resizing'); try { grip.setPointerCapture(e.pointerId); } catch { }
+  const move = ev => { w = aiRtl() ? ev.clientX : window.innerWidth - ev.clientX; aiSetWidth(w); };
+  const end = () => { panel.classList.remove('resizing'); ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => grip.removeEventListener(n, i ? end : move)); if (w) aiSetWidth(w, true); };
+  grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+});
+document.addEventListener('dblclick', e => { if (e.target.closest?.('#aiResize')) aiSetWidth(0, true); });
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'aiResize' || !['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) return;
+  e.preventDefault();
+  if (e.key === 'Home') return aiSetWidth(0, true);
+  const grow = (e.key === 'ArrowLeft') !== aiRtl();
+  aiSetWidth(document.getElementById('aiPanel').offsetWidth + (grow ? 40 : -40), true);
+});
+
+/* arrows appear when the bar is wider than the panel; mouse wheel and mouse dragging work too */
+function aiQuickState() {
+  const q = document.getElementById('aiQuick'), wrap = q?.parentElement; if (!wrap) return;
+  wrap.classList.toggle('over', q.scrollWidth > q.clientWidth + 2);
+}
+ACT.aiQuickScroll = el => { const q = document.getElementById('aiQuick'); q.scrollBy({ left: +el.dataset.d * (aiRtl() ? -1 : 1) * Math.max(120, q.clientWidth * .7), behavior: 'smooth' }); };
+document.addEventListener('wheel', e => {
+  const q = e.target.closest?.('#aiQuick'); if (!q || q.scrollWidth <= q.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.preventDefault(); q.scrollLeft += e.deltaY * (e.deltaMode ? 32 : 1) * (aiRtl() ? -1 : 1);
+}, { passive: false });
+let aiDragged = false;
+document.addEventListener('pointerdown', e => {
+  aiDragged = false;
+  const q = e.target.closest?.('#aiQuick'); if (!q || e.pointerType !== 'mouse' || e.button) return;   /* touch scrolls natively */
+  const x = e.clientX, from = q.scrollLeft;
+  const move = ev => { if (Math.abs(ev.clientX - x) > 5) aiDragged = true; if (aiDragged) q.scrollLeft = from - (ev.clientX - x); };
+  const end = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end);
+}, true);
+/* releasing after a drag must not press the button under the mouse */
+document.addEventListener('click', e => { if (aiDragged && e.target.closest?.('#aiQuick')) { e.preventDefault(); e.stopImmediatePropagation(); } aiDragged = false; }, true);
+window.addEventListener('resize', () => { aiSetWidth(+lsGet('ai_w') || 0); aiQuickState(); });
+if (window.ResizeObserver) { const q = document.getElementById('aiQuick'); if (q) new ResizeObserver(aiQuickState).observe(q); }
 /* ═══════════════════════════════════════════════════════════
    AI CHAT + COMPASS — per-account history (IndexedDB) · gateway or direct API · markdown
    streaming · system prompt · export/import · regenerate · account data
@@ -7585,7 +7682,7 @@ function aicPaint(box, toBottom) {
   if (toBottom === 'last') { const a = box.querySelectorAll('.aic-msg'); const el = a[a.length - 1]; if (el) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 10; }
 }
 const aicPanelOpen = () => !!document.getElementById('aiPanel')?.classList.contains('open');
-function aicRenderQuick() { const q = aicEl('aiQuick'); if (q) setHTML(q, html`${aicCur()?.messages.length ? aicChips() : ''}`); }
+function aicRenderQuick() { const q = aicEl('aiQuick'); if (q) setHTML(q, html`${aicCur()?.messages.length ? aicChips() : ''}`); requestAnimationFrame(aiQuickState); }
 function aicRenderMsgs(toBottom) { aicPaint(aicEl('aicMsgs'), toBottom); if (aicPanelOpen()) { aicRenderQuick(); aicPaint(aicEl('aiMsgs'), toBottom); } }
 function aicRenderStreaming() {
   const g = AIC.gen; if (!g || g.conv !== AIC.id) return;
