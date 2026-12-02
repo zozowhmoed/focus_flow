@@ -821,6 +821,23 @@ body:has(#page-aichat.active) .ai-fab{display:none}
 .ffs-tip b,.ffs-next b{font-size:.86rem}.ffs-tip p,.ffs-next p{margin:2px 0 0;font-size:.8rem;color:var(--text2);line-height:1.7}
 .ffs-next{border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:6px}
 @media(max-width:360px){.ffs-card b{font-size:1.3rem}.ffs-d{font-size:.54rem}}
+
+/* ═══ smart correction ═══ */
+.grd{margin-top:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.grd-lines{display:flex;flex-direction:column;gap:6px}
+.grd-lines>div{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+.grd-lines small{width:44px;flex:none;color:var(--text3);font-size:.7rem;text-align:start}
+.grd-w{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.2rem;letter-spacing:.04em;overflow-wrap:anywhere;min-width:0}
+.grd-bad{color:#fff;background:rgba(239,68,68,.85);border-radius:4px;padding:0 2px}
+.grd-bad.grd-x{text-decoration:line-through;opacity:.85}
+.grd-gap{color:var(--green);background:rgba(34,197,94,.14);border-bottom:2px dashed var(--green);border-radius:4px 4px 0 0;padding:0 2px}
+.grd-fix{background:rgba(34,197,94,.28);color:inherit;border-radius:4px;padding:0 2px}
+.grd-meter{position:relative;height:20px;border-radius:10px;background:var(--surface);overflow:hidden;border:1px solid var(--border)}
+.grd-meter i{position:absolute;inset-block:0;inset-inline-start:0;display:block;background:#ef4444;opacity:.55}.grd-meter.mid i{background:#d99a2a}.grd-meter.near i{background:#22c55e}
+.grd-meter span{position:relative;display:block;text-align:center;font-size:.72rem;line-height:20px;font-weight:700}
+.grd-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:.7rem}
+.grd-notes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.grd-notes li{padding:7px 10px;border-radius:10px;background:var(--surface);font-size:.86rem;line-height:1.7;border-inline-start:3px solid var(--accent);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -6266,7 +6283,7 @@ function grammarRenderPractice(){
   if(!x) return html`${grTabs('practice')}<div class="empty"><b>${LPK('لا توجد أمثلة','No examples','Keine Beispiele')}</b><button class="btn" data-act="grTab" data-tab="rules">${LPK('القواعد','Rules','Regeln')}</button></div>`;
   const r=grammarRule(x.rid); const total=GRAMMAR_UI.filtered.length;
   return html`<div class="row between wrap mb16"><button class="btn ghost" data-act="grTab" data-tab="rules">← ${LPK('القواعد','Rules','Regeln')}</button><span class="badge accent">${grT(r)}</span></div><div class="grammar-practice"><div class="grammar-practice-stats"><span>${GRAMMAR_UI.idx+1} / ${total}</span><span>✓ ${done.size}</span><span>${r.level}</span></div><div class="grammar-progress"><i style="width:${(GRAMMAR_UI.idx+1)/Math.max(total,1)*100}%"></i></div><div class="grammar-practice-card"><div class="grammar-question">${grammarBlank(x)}</div>${grTrLine(x,'grammar-translation')}<div class="field"><label>${LPK('اكتب الكلمة الألمانية الناقصة','Type the missing German word','Fehlendes Wort eintragen')}</label><input class="input grammar-answer" id="grAnswer" data-in="grAnswer" data-enter="grCheck" value="${GRAMMAR_UI.answer}" placeholder="…" autocomplete="off" ${GRAMMAR_UI.checked?'disabled':''}></div>${GRAMMAR_UI.hint?html`<div class="grammar-callout">${LPK('تلميح','Hint','Tipp')}: ${grT(r)}${x.tail?' · '+grTail(x):''}</div>`:''}
-    ${GRAMMAR_UI.feedback?html`<div class="grammar-feedback ${GRAMMAR_UI.feedback.ok?'good':'bad'}"><b>${GRAMMAR_UI.feedback.ok?LPK('إجابة صحيحة ✓','Correct ✓','Richtig ✓'):LPK('ليست صحيحة بعد','Not quite','Noch nicht richtig')}</b>${GRAMMAR_UI.feedback.ok?'':html`<div>${LPK('الإجابة','Answer','Lösung')}: <b>${x.a}</b></div>`}<div style="direction:ltr;text-align:left;font-size:1.15rem;font-weight:750;margin-top:8px">${grammarCompleted(x)}</div>${x.tail?html`<div class="grammar-focus">${LPK('النهاية','Ending','Endung')}: ${grTail(x)}</div>`:''}${GRAMMAR_UI.feedback.ok?'':html`<button class="btn sm mt8" data-act="ffAskGrammar">🧭 ${LPK('اشرح لي غلطتي','Explain my mistake','Fehler erklären')}</button>`}</div>`:''}
+    ${GRAMMAR_UI.feedback?html`<div class="grammar-feedback ${GRAMMAR_UI.feedback.ok?'good':'bad'}"><b>${GRAMMAR_UI.feedback.ok?LPK('إجابة صحيحة ✓','Correct ✓','Richtig ✓'):LPK('ليست صحيحة بعد','Not quite','Noch nicht richtig')}</b>${GRAMMAR_UI.feedback.ok?'':html`<div>${LPK('الإجابة','Answer','Lösung')}: <b>${x.a}</b></div>`}${GRAMMAR_UI.feedback.ok||GRAMMAR_UI.answer===x.a?'':grDiffHtml(GRAMMAR_UI.answer,x)}<div style="direction:ltr;text-align:left;font-size:1.15rem;font-weight:750;margin-top:8px">${grammarCompleted(x)}</div>${x.tail?html`<div class="grammar-focus">${LPK('النهاية','Ending','Endung')}: ${grTail(x)}</div>`:''}${GRAMMAR_UI.feedback.ok?'':html`<button class="btn sm mt8" data-act="ffAskGrammar">🧭 ${LPK('اشرح لي غلطتي','Explain my mistake','Fehler erklären')}</button>`}</div>`:''}
     <div class="grammar-practice-actions">${!GRAMMAR_UI.checked?html`<button class="btn primary" data-act="grCheck">${LPK('تحقق','Check','Prüfen')}</button><button class="btn" data-act="grHint">${LPK('تلميح','Hint','Tipp')}</button><button class="btn ghost" data-act="grReveal">${LPK('الحل','Solution','Lösung')}</button>`:html`<button class="btn primary" data-act="grNext">${LPK('التالي','Next','Weiter')} →</button><button class="btn" data-act="grRetry">${LPK('مرة أخرى','Retry','Nochmal')}</button>`}</div>
   </div><div class="row between wrap mt12"><button class="btn" data-act="grPrev" ${GRAMMAR_UI.idx===0?'disabled':''}>${LPK('السابق','Previous','Zurück')}</button><button class="btn" data-act="grNext">${LPK('تخطي','Skip','Überspringen')}</button></div></div>`;
 }
@@ -7943,6 +7960,90 @@ ACT.ffsAsk = el => {
 };
 /* "make me a report" is answered on the device with exact numbers */
 const ffsWants = q => /^\s*(?:(?:اعمل|اعملي|اعمللي|اعرض|ورين?ي|هات|عايز|show|make|zeig)(?: لي|لي| me| mir)?\s+)?(?:ال)?(?:تقرير(?:\s+(?:التعلم|المذاكرة|تعلمي|مذاكرتي))?|ai studio|(?:my |learning |study )*report|(?:lern)?bericht)\s*[.!]*\s*$/i.test(String(q || '').replace(/[أإآ]/g, 'ا'));
+/* ═══════════════════════════════════════════════════════════
+   SMART CORRECTION — shows exactly where a typed answer differs and why
+═══════════════════════════════════════════════════════════ */
+const grLow = c => c.toLocaleLowerCase('de-DE');
+/* letter-level alignment (optimal string alignment: also understands swapped neighbours) */
+function grAlign(user, right) {
+  const a = Array.from(user), b = Array.from(right), la = a.map(grLow), lb = b.map(grLow), m = a.length, n = b.length;
+  const d = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i; for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (la[i - 1] === lb[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && la[i - 1] === lb[j - 2] && la[i - 2] === lb[j - 1] && la[i - 1] !== la[i - 2]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  const ops = []; let i = m, j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && la[i - 1] === lb[j - 1] && d[i][j] === d[i - 1][j - 1]) { ops.push({ t: 'ok', u: a[i - 1], c: b[j - 1], ci: j - 1 }); i--; j--; }
+    else if (i > 1 && j > 1 && la[i - 1] === lb[j - 2] && la[i - 2] === lb[j - 1] && la[i - 1] !== la[i - 2] && d[i][j] === d[i - 2][j - 2] + 1) { ops.push({ t: 'swap', u: a[i - 2] + a[i - 1], c: b[j - 2] + b[j - 1], ci: j - 2 }); i -= 2; j -= 2; }
+    else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) { ops.push({ t: 'sub', u: a[i - 1], c: b[j - 1], ci: j - 1 }); i--; j--; }
+    else if (i > 0 && d[i][j] === d[i - 1][j] + 1) { ops.push({ t: 'extra', u: a[i - 1], c: '', ci: j }); i--; }
+    else { ops.push({ t: 'miss', u: '', c: b[j - 1], ci: j - 1 }); j--; }
+  }
+  return { ops: ops.reverse(), dist: d[m][n], len: Math.max(m, n) };
+}
+const grBase = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').toLowerCase();
+function grDiagnose(user, x) {
+  const L = LPK, right = String(x.a || ''), u = String(user || '').trim().replace(/[.!؟?]$/, '').replace(/\s+/g, ' ');
+  const notes = [], q = s => `«${s}»`;
+  if (!u) return { ops: [], notes: [L('لم تكتب شيئًا. اكتب الكلمة الناقصة ثم اضغط Enter.', 'You did not type anything. Type the missing word, then press Enter.', 'Nichts eingegeben. Tippe das fehlende Wort und drücke Enter.')], pct: 0 };
+  const al = grAlign(u, right), ops = al.ops, pct = Math.round((1 - al.dist / Math.max(al.len, 1)) * 100);
+  const uw = u.split(' '), rw = right.split(' ');
+  const wordStart = new Set(), wordEnd = new Set(); { let p = 0; rw.forEach(w => { wordStart.add(p); wordEnd.add(p + w.length - 1); p += w.length + 1; }); }
+  const tailFrom = x.tail && right.endsWith(x.tail) ? right.length - x.tail.length : -1;
+  /* 1) a correct form that belongs to another sentence */
+  const other = GRAMMAR_EXAMPLES.find(e => e.id !== x.id && e.rid === x.rid && grLow(e.a) === grLow(u));
+  if (other) notes.push(L(`${q(u)} كلمة صحيحة لكنها تناسب جملة أخرى: ${other.q.replace('____', other.a).replace(/\.$/, '')}. هنا المطلوب ${q(right)}${x.focus ? ' (' + x.focus + ')' : ''}.`, `${q(u)} is a real form, but it belongs to another sentence: ${other.q.replace('____', other.a).replace(/\.$/, '')}. Here you need ${q(right)}.`, `${q(u)} ist eine echte Form, passt aber zu einem anderen Satz: ${other.q.replace('____', other.a).replace(/\.$/, '')}. Hier gehört ${q(right)} hin.`));
+  /* 2) number of words / their order */
+  if (uw.length !== rw.length) notes.push(L(`المطلوب ${rw.length} كلمة وكتبت ${uw.length}.`, `Expected ${rw.length} word(s), you wrote ${uw.length}.`, `Erwartet: ${rw.length} Wort/Wörter, geschrieben: ${uw.length}.`));
+  else if (uw.length > 1 && [...uw].map(grLow).sort().join(' ') === [...rw].map(grLow).sort().join(' ')) notes.push(L('الكلمات صحيحة لكن ترتيبها غلط.', 'The words are right but in the wrong order.', 'Die Wörter stimmen, aber die Reihenfolge nicht.'));
+  /* 3) cluster neighbouring mistakes and explain each one */
+  const bad = ops.map((o, i) => o.t === 'ok' ? -1 : i).filter(i => i >= 0), clusters = [];
+  bad.forEach(i => { const c = clusters[clusters.length - 1]; if (c && c[c.length - 1] === i - 1) c.push(i); else clusters.push([i]); });
+  const firstBad = bad[0], lead = firstBad > 0 ? ops.slice(0, firstBad).map(o => o.u).join('') : '';
+  const where = (idx) => {
+    const o = ops[idx], ci = Math.min(o.ci, right.length - 1);
+    if (!right.length || o.t === 'extra' && ci >= right.length - 1 && o.ci >= right.length) return L('في آخر الكلمة', 'at the end', 'am Ende');
+    if (tailFrom >= 0 && ci >= tailFrom && o.t !== 'extra') return L(`في النهاية (${x.tail})`, `in the ending (${x.tail})`, `in der Endung (${x.tail})`);
+    if (wordStart.has(ci)) return L('في أول الكلمة', 'at the start', 'am Anfang');
+    if (wordEnd.has(ci)) return L('في آخر حرف', 'at the last letter', 'am letzten Buchstaben');
+    const prev = ops.slice(Math.max(0, idx - 3), idx).filter(p => p.t !== 'extra').map(p => p.c).join('');
+    return prev ? L(`بعد ${q(prev)}`, `after ${q(prev)}`, `nach ${q(prev)}`) : L(`عند الحرف رقم ${ci + 1}`, `at letter ${ci + 1}`, `bei Buchstabe ${ci + 1}`);
+  };
+  if (pct < 40 && !other) notes.push(L(`${q(u)} بعيدة جدًا عن المطلوب، فكّر في صيغة الفعل أو الكلمة مع هذا الضمير${x.focus ? ' (' + x.focus + ')' : ''}.`, `${q(u)} is far from the answer. Think about the form the word takes here${x.focus ? ' (' + x.focus + ')' : ''}.`, `${q(u)} ist weit entfernt. Denke an die passende Form${x.focus ? ' (' + x.focus + ')' : ''}.`));
+  else if (!other) clusters.slice(0, 4).forEach(cl => {
+    const U = cl.map(i => ops[i].u).join(''), C = cl.map(i => ops[i].c).join(''), at = where(cl[0]);
+    if (cl.length === 1 && ops[cl[0]].t === 'swap') return notes.push(L(`الحرفان ${q(U)} مقلوبان، الصحيح ${q(C)} · ${at}.`, `The letters ${q(U)} are swapped, it is ${q(C)} · ${at}.`, `Die Buchstaben ${q(U)} sind vertauscht, richtig ist ${q(C)} · ${at}.`));
+    if (U && C && grBase(U) === grBase(C) && U !== C) {
+      if (/[äöü]/i.test(C) && !/[äöü]/i.test(U)) return notes.push(L(`نسيت النقطتين: ${q(U)} ← ${q(C)} · ${at}.`, `Missing umlaut dots: ${q(U)} → ${q(C)} · ${at}.`, `Umlaut vergessen: ${q(U)} → ${q(C)} · ${at}.`));
+      if (/ß/.test(C)) return notes.push(L(`هنا تُكتب ß وليس ss · ${at}.`, `This needs ß, not ss · ${at}.`, `Hier steht ß, nicht ss · ${at}.`));
+      if (/ß/.test(U)) return notes.push(L(`هنا تُكتب ss وليس ß · ${at}.`, `This needs ss, not ß · ${at}.`, `Hier steht ss, nicht ß · ${at}.`));
+      return notes.push(L(`${q(U)} ← ${q(C)} · ${at}.`, `${q(U)} → ${q(C)} · ${at}.`, `${q(U)} → ${q(C)} · ${at}.`));
+    }
+    if (!U) { const o = ops[cl[0]], nb = right[o.ci - 1] === grLow(C[0]) || right[o.ci + C.length] === grLow(C[0]) || grLow(right[o.ci - 1] || '') === grLow(C[0]);
+      return notes.push(nb && C.length === 1 ? L(`الحرف ${q(C)} مكرر هنا، كتبته مرة واحدة · ${at}.`, `The letter ${q(C)} is doubled here, you typed it once · ${at}.`, `Der Buchstabe ${q(C)} ist doppelt, du hast ihn nur einmal getippt · ${at}.`) : L(`ناقص ${C.length > 1 ? 'الحروف' : 'الحرف'} ${q(C)} · ${at}.`, `Missing ${q(C)} · ${at}.`, `Es fehlt ${q(C)} · ${at}.`)); }
+    if (!C) { const o = ops[cl[0]], dup = grLow(U[0]) === grLow(right[o.ci - 1] || '') || grLow(U[0]) === grLow(right[o.ci] || '');
+      return notes.push(dup && U.length === 1 ? L(`كتبت الحرف ${q(U)} مرتين، والصحيح مرة واحدة · ${at}.`, `You doubled ${q(U)}, it is single here · ${at}.`, `${q(U)} ist hier nur einfach · ${at}.`) : L(`${q(U)} زيادة، احذفها · ${at}.`, `${q(U)} is extra, remove it · ${at}.`, `${q(U)} ist zu viel · ${at}.`)); }
+    notes.push(L(`كتبت ${q(U)} والصحيح ${q(C)} · ${at}.`, `You wrote ${q(U)}, it should be ${q(C)} · ${at}.`, `Du schriebst ${q(U)}, richtig ist ${q(C)} · ${at}.`));
+  });
+  if (lead && lead.length >= 2 && lead.length < right.length && pct >= 40 && !other) notes.push(L(`بدايتك صحيحة: ${q(lead)}، وأول خطأ بعدها مباشرة.`, `Your start is right: ${q(lead)}; the first mistake comes right after it.`, `Der Anfang stimmt: ${q(lead)}; direkt danach kommt der erste Fehler.`));
+  if (al.dist === 1 && pct >= 40) notes.unshift(L('قريب جدًا، خطأ واحد فقط!', 'So close, just one mistake!', 'Fast, nur ein Fehler!'));
+  else if (al.dist === 2 && uw.length === rw.length) notes.unshift(L('قريب، خطآن فقط.', 'Close, only two mistakes.', 'Nah dran, nur zwei Fehler.'));
+  if (u === right.toLowerCase() && u !== right) notes.push(L('تطابق الحروف لكن الحالة (كبير/صغير) مختلفة.', 'Letters match but the capitalisation differs.', 'Die Buchstaben stimmen, die Groß-/Kleinschreibung nicht.'));
+  return { ops, notes: notes.slice(0, 6), pct, dist: al.dist };
+}
+function grDiffHtml(user, x) {
+  const dg = grDiagnose(user, x), L = LPK;
+  const far = dg.pct < 40, mine = (far ? [{ t: 'far', u: String(user).trim() }] : dg.ops).map(o => o.t === 'far' ? html`<span class="grd-bad">${o.u}</span>` : o.t === 'ok' ? html`<span>${o.u}</span>` : o.t === 'miss' ? html`<span class="grd-gap" title="${o.c}">${o.c}</span>` : o.t === 'extra' ? html`<span class="grd-bad grd-x">${o.u}</span>` : html`<span class="grd-bad">${o.u}</span>`);
+  const right = (far ? [{ t: 'ok', c: x.a }] : dg.ops).map(o => o.t === 'ok' ? html`<span>${o.c}</span>` : o.t === 'extra' ? '' : html`<mark class="grd-fix">${o.c}</mark>`);
+  const tone = dg.pct >= 75 ? 'near' : dg.pct >= 40 ? 'mid' : 'far';
+  return html`<div class="grd">
+    ${dg.ops.length ? html`<div class="grd-lines" dir="ltr"><div><small>${L('كتبت', 'You', 'Du')}</small><b class="grd-w">${mine}</b></div><div><small>${L('الصحيح', 'Right', 'Richtig')}</small><b class="grd-w">${right}</b></div></div>
+    <div class="grd-meter ${tone}" role="img" aria-label="${dg.pct}%"><i style="width:${dg.pct}%"></i><span>${dg.pct}% ${L('تطابق', 'match', 'Treffer')}</span></div>
+    <div class="grd-legend"><span class="grd-bad">${L('خطأ', 'wrong', 'falsch')}</span><span class="grd-gap">${L('ناقص', 'missing', 'fehlt')}</span><span class="grd-bad grd-x">${L('زيادة', 'extra', 'zu viel')}</span></div>` : ''}
+    <ul class="grd-notes">${dg.notes.map(n => html`<li dir="auto">${n}</li>`)}</ul></div>`;
+}
 /* ═══════════════════════════════════════════════════════════
    AI CHAT + COMPASS — per-account history (IndexedDB) · gateway or direct API · markdown
    streaming · system prompt · export/import · regenerate · account data
