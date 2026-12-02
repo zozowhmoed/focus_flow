@@ -6318,6 +6318,11 @@ ACT.grSinglePractice=el=>grammarStartPractice(null,el.dataset.id);
 ACT.grMoreDb=()=>{GRAMMAR_UI.dbLimit+=180;PAGES.grammar.update($('#page-grammar'));};
 ACT.grMoreVocab=()=>{GRAMMAR_UI.vocabLimit+=300;PAGES.grammar.update($('#page-grammar'));};
 INP.grAnswer=el=>{GRAMMAR_UI.answer=el.value;};
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.key!=='Enter'||e.shiftKey||e.isComposing||e.repeat||GRAMMAR_UI.tab!=='practice'||!GRAMMAR_UI.checked||!$('#page-grammar .grammar-practice-card'))return;
+  if(e.target.closest&&e.target.closest('button,a,input:not(#grAnswer),textarea,select,.ov,#aiPanel'))return;
+  e.preventDefault(); (GRAMMAR_UI.feedback&&GRAMMAR_UI.feedback.ok?ACT.grNext:ACT.grRetry)();
+});
 INP.grSearch=el=>{GRAMMAR_UI.search=el.value;const pos=el.selectionStart;const page=$('#page-grammar');if(page){grammarRenderPage(page);const next=$('#page-grammar [data-in=grSearch]');if(next){next.focus();try{next.setSelectionRange(pos,pos);}catch(_){}}}};
 INP.grVocabSearch=el=>{GRAMMAR_UI.vocabSearch=el.value;const pos=el.selectionStart;const page=$('#page-grammar');if(page){grammarRenderPage(page);const next=$('#page-grammar [data-in=grVocabSearch]');if(next){next.focus();try{next.setSelectionRange(pos,pos);}catch(_){}}}};
 CHG.grLevel=el=>{GRAMMAR_UI.level=el.value;PAGES.grammar.update($('#page-grammar'));};
