@@ -852,6 +852,11 @@ body:has(#page-aichat.active) .ai-fab{display:none}
 .ffsum-why{margin:0;font-size:.86rem;line-height:1.7}.ffsum-rule{padding-inline-start:12px}
 .ffsum-good{margin:8px 0 0;padding-inline-start:22px;font-size:.84rem;line-height:1.8;overflow-wrap:anywhere}
 .ffsum summary{cursor:pointer;font-weight:700;color:var(--accent)}
+
+/* compass: stays beside a visible side menu, and under it while the menu drawer is open */
+.ai-panel.command-mode{width:min(var(--ai-w,540px),calc(100% - var(--ai-side,0px)))}
+@media(max-width:600px){.ai-panel.command-mode{width:calc(100% - var(--ai-side,0px))}}
+body:has(#aiPanel.open) .sidebar{z-index:300}
 </style>
 </head>
 <body>
@@ -7370,6 +7375,31 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('click', e => { if (aiDragged && e.target.closest?.('#aiQuick')) { e.preventDefault(); e.stopImmediatePropagation(); } aiDragged = false; }, true);
 window.addEventListener('resize', () => { aiSetWidth(+lsGet('ai_w') || 0); aiQuickState(); });
 if (window.ResizeObserver) { const q = document.getElementById('aiQuick'); if (q) new ResizeObserver(aiQuickState).observe(q); }
+
+/* ═══ the compass closes on an outside click and never covers the side menu ═══ */
+function aiSideSync() {
+  const sb = $('#sidebar'), root = document.documentElement; if (!sb) return;
+  const drawer = sidebarIsMobile() && !document.body.classList.contains('sidebar-pinned'), r = sb.getBoundingClientRect();
+  const rtl = getComputedStyle(root).direction === 'rtl';
+  const px = drawer || r.width < 1 ? 0 : Math.max(0, Math.round(rtl ? innerWidth - r.left : r.right));
+  root.style.setProperty('--ai-side', Math.min(px, innerWidth - 340 > 0 ? px : 0) + 'px');
+}
+{
+  let raf = 0; const sync = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(aiSideSync); };
+  addEventListener('resize', sync);
+  const sb = $('#sidebar'); if (sb) { new MutationObserver(sync).observe(sb, { attributes: true, attributeFilter: ['class', 'style'] }); sb.addEventListener('transitionend', sync); }
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sync).observe($('#aiPanel'), { attributes: true, attributeFilter: ['class'] });
+  sync();
+  document.addEventListener('pointerdown', e => {
+    const p = $('#aiPanel'); if (!p || !p.classList.contains('open')) return;
+    const x = e.target; if (!(x instanceof Element) || !x.isConnected) return;
+    if (x.closest('#aiPanel,.ov,.modal,.toast,#cmdk,[data-act="fabAI"],[data-act="aiOpen"],#fabAI')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    closeAI();
+  }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('#aiPanel')?.classList.contains('open') && !modalStack.length) closeAI(); });
+}
 /* ═══════════════════════════════════════════════════════════
    ASSISTANT ACTIONS — the assistant proposes steps, the user presses Execute.
    Nothing runs by itself; anything that deletes needs a ticked box AND the typed word.
