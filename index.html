@@ -838,6 +838,10 @@ body:has(#page-aichat.active) .ai-fab{display:none}
 .grd-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:.7rem}
 .grd-notes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .grd-notes li{padding:7px 10px;border-radius:10px;background:var(--surface);font-size:.86rem;line-height:1.7;border-inline-start:3px solid var(--accent);overflow-wrap:anywhere}
+
+.rv-dlg{display:flex;flex-direction:column;gap:8px;min-width:0}.rv-dlg>b{margin-top:6px;font-size:.88rem}
+.rv-opt{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:var(--surface);cursor:pointer;min-width:0}.rv-opt .grow{min-width:0;overflow-wrap:anywhere;flex:1}.rv-opt input{width:18px;height:18px;flex:none;accent-color:var(--accent)}.rv-opt small{color:var(--text3);flex:none}
+.rv-decks{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
 </style>
 </head>
 <body>
@@ -4516,11 +4520,13 @@ ACT.cardEdit = el => {
   const c = S.cards.find(x => x.id === el.dataset.id); if (!c) return;
   modal({ title: t('edit'), body: html`<div class="field"><label>${t('card_front')}</label><textarea class="textarea" id="ceF" dir="auto">${c.front}</textarea></div><div class="field"><label>${t('card_back')}</label><textarea class="textarea" id="ceB" dir="auto">${c.back}</textarea></div><div class="field"><label>${t('cd_move_deck')}</label><select class="select" id="ceD">${S.decks.map(d => html`<option value="${d.id}" ${d.id === c.deckId ? 'selected' : ''}>${d.name}</option>`)}</select></div>`, actions: [{ label: t('cancel'), cls: 'ghost' }, { label: t('save'), cls: 'primary', onClick: () => { const f = $('#ceF').value.trim(), b = $('#ceB').value.trim(); if (!f || !b) return false; const did = $('#ceD').value || c.deckId; if (cardFrontTaken(did, f, c.id)) { dupToast('card'); return false; } DB.save('cards', { id: c.id, front: f, back: b, deckId: did }); } }] });
 };
-function startReview(cards, cram) {
+function startReview(cards, cram, opts = {}) {
   if (!cards.length) { toast(t('nothing_due'), 'info'); return; }
-  const rankedCards = cards.slice().sort((a, b) => cardMistakes(b) - cardMistakes(a) || ((a.due || 0) - (b.due || 0)));
+  CD.again = 0; CD.requeue = opts.requeue !== false;
+  const hardFirst = cards.slice().sort((a, b) => cardMistakes(b) - cardMistakes(a) || ((a.due || 0) - (b.due || 0)));
+  const rankedCards = opts.order === 'random' ? shuffleList(cards) : opts.order === 'ordered' ? cards.slice().sort((a, b) => (S.decks.findIndex(d => d.id === a.deckId) - S.decks.findIndex(d => d.id === b.deckId)) || (S.cards.indexOf(a) - S.cards.indexOf(b))) : hardFirst;
   CD.queue = (cram ? shuffleList(rankedCards) : rankedCards).slice(0, 200).map(c => c.id);
-  if (!cram && CD.queue.length < 200) {
+  if (!cram && opts.dup !== false && CD.queue.length < 200) {
     const repeats = rankedCards.flatMap(c => Array.from({ length: Math.min(2, Math.floor(cardMistakes(c) / 2)) }, () => c.id));
     for (const id of repeats) { if (CD.queue.length >= 200) break; CD.queue.push(id); }
   }
@@ -4528,7 +4534,25 @@ function startReview(cards, cram) {
   renderReview();
 }
 const getCard = id => S.cards.find(c => c.id === id);
-ACT.reviewAll = () => startReview(S.cards.filter(isDue), false);
+const RV_DEF = { order: 'random', decks: 'all', skipToday: true, requeue: true };
+const rvOpts = () => ({ ...RV_DEF, ...(lsGet('rv_opts') || {}) });
+ACT.reviewAll = () => {
+  const due = S.cards.filter(isDue); if (!due.length) return toast(t('nothing_due'), 'info');
+  const o = rvOpts(), day0 = startOfDay().getTime(), pick = new Set(o.decks === 'all' ? S.decks.map(d => d.id) : o.decks);
+  const L = LPK, deckRow = d => { const n = due.filter(c => c.deckId === d.id).length, seen = due.filter(c => c.deckId === d.id && (c.lastReviewedAt || 0) >= day0).length; return html`<label class="rv-opt"><input type="checkbox" class="rv-deck" value="${d.id}" ${pick.has(d.id) ? 'checked' : ''} ${n ? '' : 'disabled'}><span class="dot" style="background:${d.color}"></span><span class="grow">${d.name}</span><small>${n}${seen ? ' · ' + seen + ' ' + L('اليوم', 'today', 'heute') : ''}</small></label>`; };
+  const radio = (v, label) => html`<label class="rv-opt"><input type="radio" name="rvOrder" value="${v}" ${o.order === v ? 'checked' : ''}><span class="grow">${label}</span></label>`;
+  modal({ title: '🔁 ' + L('المراجعة العامة', 'General review', 'Allgemeine Wiederholung'), wide: true,
+    body: html`<div class="rv-dlg"><b>${L('الترتيب', 'Order', 'Reihenfolge')}</b>${radio('random', '🔀 ' + L('عشوائي', 'Random', 'Zufällig'))}${radio('ordered', '🔢 ' + L('بالترتيب (حسب المجموعات والإضافة)', 'In order (by deck, as added)', 'Der Reihe nach'))}${radio('hard', '🔥 ' + L('الأصعب أولًا', 'Hardest first', 'Schwierigste zuerst'))}
+      <b>${L('المجموعات', 'Decks', 'Stapel')}</b><div class="row wrap"><button type="button" class="btn sm" id="rvAll">${L('الكل', 'All', 'Alle')}</button><button type="button" class="btn sm ghost" id="rvNone">${L('لا شيء', 'None', 'Keine')}</button></div><div class="rv-decks">${S.decks.map(deckRow)}</div>
+      <b>${L('خيارات', 'Options', 'Optionen')}</b><label class="rv-opt"><input type="checkbox" id="rvSkip" ${o.skipToday ? 'checked' : ''}><span class="grow">${L('لا تعرض كلمات راجعتها اليوم', 'Skip words I already reviewed today', 'Heute bereits wiederholte Wörter auslassen')}</span></label><label class="rv-opt"><input type="checkbox" id="rvReq" ${o.requeue ? 'checked' : ''}><span class="grow">${L('أعد الكلمة التي أخطأت فيها مرة في نفس الجلسة', 'Show a word I got wrong once more in this session', 'Falsche Wörter in dieser Sitzung noch einmal zeigen')}</span></label></div>`,
+    onOpen: api => { const all = v => $$('.rv-deck:not(:disabled)', api.el).forEach(i => i.checked = v); $('#rvAll', api.el).onclick = () => all(true); $('#rvNone', api.el).onclick = () => all(false); },
+    actions: [{ label: t('cancel'), cls: 'ghost', value: false }, { label: '▶ ' + L('ابدأ', 'Start', 'Start'), cls: 'primary', onClick: () => {
+      const order = ($('input[name=rvOrder]:checked') || {}).value || 'random', ids = $$('.rv-deck:checked').map(i => i.value), skip = $('#rvSkip').checked, requeue = $('#rvReq').checked;
+      const next = { order, decks: ids.length === S.decks.length ? 'all' : ids, skipToday: skip, requeue }; lsSet('rv_opts', next);
+      let list = due.filter(c => ids.includes(c.deckId)); if (skip) list = list.filter(c => (c.lastReviewedAt || 0) < day0);
+      if (!list.length) return toast(skip && due.some(c => ids.includes(c.deckId)) ? L('كل كلمات الاختيار راجعتها اليوم', 'You already reviewed all of these today', 'Alles heute schon wiederholt') : t('nothing_due'), 'info');
+      setTimeout(() => startReview(list, false, { order, requeue, dup: false }), 30); } }] });
+};
 ACT.reviewDeck = () => startReview(deckCards(CD.deckId).filter(isDue), false);
 ACT.cramDeck = () => startReview(deckCards(CD.deckId), true);
 function renderReview() {
@@ -4556,7 +4580,7 @@ ACT.fcRate = async el => {
   ensureCardTracking(c); c.attempts++;
   if (r === 0) c.wrongCount++; else c.correctCount++;
   c.lastReviewedAt = Date.now();
-  if (!CD.cram) { const n = srsNext(c, r); Object.assign(c, n); DB.save('cards', { ...c }); if (r === 0 && CD.queue.filter(x => x === id).length < 2) CD.queue.push(id); }
+  if (!CD.cram) { const n = srsNext(c, r); Object.assign(c, n); DB.save('cards', { ...c }); if (r === 0 && CD.requeue !== false && CD.queue.filter(x => x === id).length < 2) CD.queue.push(id); }
   else DB.save('cards', { ...c });
   CD.idx++; CD.flipped = false; renderReview();
   updateBadges();
