@@ -6222,7 +6222,9 @@ function grammarOpenRule(id){ GRAMMAR_UI.rule=id; GRAMMAR_UI.tab='detail'; PAGES
 function grammarStartPractice(ruleId=null, firstId=null){
   GRAMMAR_UI.tab='practice'; GRAMMAR_UI.rule=ruleId||null;
   const list=grammarExamplesFor(ruleId);
-  GRAMMAR_UI.filtered=firstId ? list.filter(x=>x.id===firstId).concat(list.filter(x=>x.id!==firstId)) : list;
+  const dn=new Set(grammarProgress().done||[]), todo=list.filter(x=>!dn.has(x.id));
+  if(!firstId && !todo.length && list.length) toast(LPK('حللت كل أمثلة هذا القسم، سأعرضها للمراجعة من جديد','You solved every example here, showing them again for review','Alle Beispiele gelöst, Wiederholung'),'ok');
+  GRAMMAR_UI.filtered=firstId ? list.filter(x=>x.id===firstId).concat(list.filter(x=>x.id!==firstId&&!dn.has(x.id))) : (todo.length?todo:list);
   GRAMMAR_UI.idx=0; GRAMMAR_UI.checked=false; GRAMMAR_UI.feedback=null; GRAMMAR_UI.hint=false; GRAMMAR_UI.answer='';
   PAGES.grammar.update($('#page-grammar'));
 }
@@ -6397,7 +6399,7 @@ function ffStats() {
   const orphan = { id: '', name: '—', total: 0, fresh: 0, learning: 0, mastered: 0, due: 0 };
   const totals = { total: 0, fresh: 0, learning: 0, mastered: 0, due: 0, attempts: 0, correct: 0, wrong: 0 };
   const days = {};
-  const day = k => days[k] || (days[k] = { key: k, sec: 0, sessions: 0, reviews: 0, correct: 0, wrong: 0, first: 0, logged: 0, ids: new Set(), added: 0, tasksDone: 0, notes: 0 });
+  const day = k => days[k] || (days[k] = { key: k, sec: 0, sessions: 0, reviews: 0, correct: 0, wrong: 0, first: 0, logged: 0, ids: new Set(), added: 0, tasksDone: 0, notes: 0, gram: 0, gramOk: 0 });
   for (const c of S.cards) {
     const d = decks.get(c.deckId) || orphan, st = isNewCard(c) ? 'fresh' : cardMastery(c) >= 85 ? 'mastered' : 'learning', due = isDue(c) ? 1 : 0;
     [d, totals].forEach(x => { x.total++; x[st]++; x.due += due; });
@@ -6412,6 +6414,7 @@ function ffStats() {
   }
   for (const s of S.sessions) { if (s.mode !== 'focus' || !s.day) continue; const x = day(s.day); x.sec += s.seconds || 0; x.sessions++; }
   for (const x of S.tasks) if (x.done && x.doneAt) day(dayKey(x.doneAt)).tasksDone++;
+  for (const e of Object.values(grammarProgress().ex || {})) if (e && e.t) { const x = day(dayKey(e.t)); x.gram++; if (e.c) x.gramOk++; }
   for (const n of S.notes) if (n.createdAt) day(dayKey(n.createdAt)).notes++;
   const sinceKey = A.since ? dayKey(A.since) : '';
   Object.values(days).forEach(x => {
@@ -6419,7 +6422,7 @@ function ffStats() {
     x.exact = !!sinceKey && x.key > sinceKey;           /* earlier days: only a minimum is knowable */
   });
   const today = dayKey(), yesterday = dayKey(addDays(new Date(), -1));
-  const get = k => days[k] || { key: k, sec: 0, sessions: 0, reviews: 0, correct: 0, wrong: 0, first: 0, words: 0, ids: new Set(), added: 0, tasksDone: 0, notes: 0, exact: !!sinceKey && k > sinceKey };
+  const get = k => days[k] || { key: k, sec: 0, sessions: 0, reviews: 0, correct: 0, wrong: 0, first: 0, words: 0, ids: new Set(), added: 0, tasksDone: 0, notes: 0, gram: 0, gramOk: 0, exact: !!sinceKey && k > sinceKey };
   const range = n => {
     const sum = { days: n, sec: 0, sessions: 0, reviews: 0, correct: 0, wrong: 0, added: 0, tasksDone: 0, activeDays: 0 }, ids = new Set();
     for (let i = 0; i < n; i++) { const x = get(dayKey(addDays(new Date(), -i))); ['sec', 'sessions', 'reviews', 'correct', 'wrong', 'added', 'tasksDone'].forEach(k => sum[k] += x[k]); x.ids.forEach(id => ids.add(id)); if (x.sec || x.reviews) sum.activeDays++; }
@@ -6512,7 +6515,7 @@ function ffReport(kind, key) {
     return `## 📅 ${title} — ${k}\n\n${table([L('البند', 'Item', 'Wert'), L('العدد', 'Count', 'Anzahl')], [
       [L('دقائق المذاكرة', 'Focus minutes', 'Fokusminuten'), ffMin(x.sec)], [L('الجلسات', 'Sessions', 'Sitzungen'), x.sessions], [L('كلمات ذاكرتها', 'Words studied', 'Gelernte Wörter'), approx(x)],
       [L('المراجعات', 'Reviews', 'Wiederholungen'), rec(x.reviews)], [L('الإجابات الصحيحة', 'Correct', 'Richtig'), rec(x.correct)], [L('الإجابات الخاطئة', 'Wrong', 'Falsch'), rec(x.wrong)], [L('كلمات جديدة بدأتها', 'New words started', 'Neu begonnen'), rec(x.first)],
-      [L('كلمات أضفتها', 'Words added', 'Hinzugefügt'), x.added], [L('مهام أنجزتها', 'Tasks done', 'Erledigt'), x.tasksDone]])}`
+      [L('أمثلة قواعد حللتها', 'Grammar examples solved', 'Grammatikbeispiele'), `${x.gramOk} / ${x.gram}`], [L('كلمات أضفتها', 'Words added', 'Hinzugefügt'), x.added], [L('مهام أنجزتها', 'Tasks done', 'Erledigt'), x.tasksDone]])}`
       + (words.length ? `\n\n**${L('الكلمات', 'Words', 'Wörter')} (${words.length}${x.words > words.length ? ' / ' + x.words : ''}):**\n${words.map(c => `- ${ffCell(c.front)} — ${ffCell(c.back)}`).join('\n')}` : '')
       + (x.exact ? '' : `\n\n> ${partialNote}`);
   };
