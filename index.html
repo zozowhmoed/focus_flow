@@ -857,9 +857,6 @@ body:has(#page-aichat.active) .ai-fab{display:none}
 .ai-panel.command-mode{width:min(var(--ai-w,540px),calc(100% - var(--ai-side,0px)))}
 @media(max-width:600px){.ai-panel.command-mode{width:calc(100% - var(--ai-side,0px))}}
 body:has(#aiPanel.open) .sidebar{z-index:300}
-
-.grammar-rule.complete,.grammar-rule.complete:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,0 0 16px var(--accent-soft);background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface)}
-.gr-full{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -6309,13 +6306,13 @@ function grammarRenderRules(){
   </div>
   ${grTabs('rules')}
   <div class="grammar-filters"><input class="input" data-in="grSearch" value="${GRAMMAR_UI.search}" placeholder="${LPK('ابحث عن قاعدة…','Search rules…','Regel suchen…')}"><select class="select" data-ch="grLevel"><option value="all" ${GRAMMAR_UI.level==='all'?'selected':''}>${LPK('كل المستويات','All levels','Alle Niveaus')}</option><option value="A1" ${GRAMMAR_UI.level==='A1'?'selected':''}>A1</option><option value="A2" ${GRAMMAR_UI.level==='A2'?'selected':''}>A2</option></select><div class="grammar-tag" style="display:grid;place-items:center">${found.length} ${LPK('قاعدة','rules','Regeln')}</div></div>
-  <div class="grammar-rule-grid">${found.map(r=>html`<article class="grammar-rule ${(()=>{const ee=grammarExamplesFor(r.id);return ee.length&&ee.every(x=>done.has(x.id))?'complete':'';})()}" data-act="grOpenRule" data-id="${r.id}"><div class="grammar-rule-head"><div class="grammar-rule-title">${grT(r)}</div><span class="grammar-tag">${r.level}</span></div><p>${grR(r).explain}</p><div class="grammar-rule-meta"><span class="grammar-tag">${grammarExamplesFor(r.id).filter(x=>done.has(x.id)).length} / 40 ✓</span>${(()=>{const ee=grammarExamplesFor(r.id);return ee.length&&ee.every(x=>done.has(x.id))?html`<span class="grammar-tag gr-full">🏆 ${LPK('مكتملة','Complete','Abgeschlossen')}</span>`:'';})()}</div></article>`)}</div>${found.length?'' : html`<div class="empty"><b>${LPK('لا توجد قواعد مطابقة','No matching rules','Keine passenden Regeln')}</b></div>`}`;
+  <div class="grammar-rule-grid">${found.map(r=>html`<article class="grammar-rule" data-act="grOpenRule" data-id="${r.id}"><div class="grammar-rule-head"><div class="grammar-rule-title">${grT(r)}</div><span class="grammar-tag">${r.level}</span></div><p>${grR(r).explain}</p><div class="grammar-rule-meta"><span class="grammar-tag">${grammarExamplesFor(r.id).filter(x=>done.has(x.id)).length} / 40 ✓</span></div></article>`)}</div>${found.length?'' : html`<div class="empty"><b>${LPK('لا توجد قواعد مطابقة','No matching rules','Keine passenden Regeln')}</b></div>`}`;
 }
 function grammarRenderDetail(){
   const r0=grammarRule(GRAMMAR_UI.rule)||GRAMMAR_RULES[0]; const r=grR(r0);
   const all=grammarExamplesFor(r0.id); const ex=all.slice(0,12); const p=grammarProgress(); const done=new Set(p.done||[]);
   const nd=all.filter(x=>done.has(x.id)).length;
-  return html`<div class="row between wrap mb16"><button class="btn ghost" data-act="grTab" data-tab="rules">← ${LPK('كل القواعد','All rules','Alle Regeln')}</button><span class="row" style="gap:8px">${nd&&nd===all.length?html`<span class="badge accent gr-full">🏆 ${LPK('مكتملة','Complete','Abgeschlossen')}</span>`:''}<span class="badge accent">${r.level}</span></span></div>${grTabs('detail')}
+  return html`<div class="row between wrap mb16"><button class="btn ghost" data-act="grTab" data-tab="rules">← ${LPK('كل القواعد','All rules','Alle Regeln')}</button><span class="badge accent">${r.level}</span></div>${grTabs('detail')}
   <div class="grammar-detail"><div class="grammar-detail-main"><div class="grammar-explain"><h2 style="font-size:1.55rem;margin-bottom:8px">${grT(r)}</h2><p>${r.explain}</p><div class="grammar-cols"><div class="grammar-ending"><b>${LPK('التركيب','Structure','Aufbau')}</b>
 ${r.structure}</div><div class="grammar-ending"><b>${LPK('النهايات والصيغ','Endings & forms','Endungen & Formen')}</b>
 ${r.endings}</div></div><div class="grammar-cols"><div class="grammar-callout"><b>${LPK('انتبه','Watch out','Achtung')}</b><br>${r.mistakes}</div><div class="grammar-callout"><b>${LPK('مفردات','Vocabulary','Wortschatz')}</b><br>${r.words}</div></div></div><h3 class="sec-h">${LPK('أمثلة','Examples','Beispiele')}</h3><div class="grammar-cols">${ex.map(x=>html`<div class="grammar-example-row"><div class="grammar-example-de">${grammarCompleted(x)}</div>${grTrLine(x)}${x.tail?html`<div class="grammar-focus">${LPK('النهاية','Ending','Endung')}: ${grTail(x)}</div>`:''}</div>`)}</div></div><aside class="grammar-side"><div class="card"><div class="card-t">${LPK('تقدمك','Your progress','Fortschritt')}</div><div class="row between mt12"><b>${nd} / ${all.length}</b></div><div class="grammar-progress"><i style="width:${nd/Math.max(all.length,1)*100}%"></i></div><button class="btn primary block mt12" data-act="grStartRule" data-id="${r0.id}">${LPK('تدرّب على القاعدة','Practice this rule','Regel üben')}</button><button class="btn block mt8" data-act="grTab" data-tab="database">${LPK('بنك الأمثلة','Example bank','Beispiele')}</button></div></aside></div>`;
@@ -6943,7 +6940,7 @@ ACT.aicAdoptGuest = async () => {
    ATTACHMENTS  —  any file in, readable parts sent to the model, originals downloadable
    originals: IndexedDB "files" (+ users/{uid}/aichats/{fileId}/chunks/{n} when signed in)
 ═══════════════════════════════════════════════════════════ */
-const AF = { max: 25 * 1048576, count: 8, cloudMax: 8 * 1048576, chunk: 700000, text: 60000, images: 8, side: 1568,
+const AF = { max: 300 * 1048576, count: 20, cloudMax: 8 * 1048576, chunk: 700000, inline: 60000, hard: 40000000, txt: new Map(), images: 8, side: 1568,
   pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/', urls: new Map(), uploading: new Set(), lib: null };
 const aicExt = n => (String(n || '').match(/\.([a-z0-9]{1,8})$/i) || [])[1]?.toLowerCase() || '';
 const aicSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
@@ -7034,7 +7031,7 @@ function aicDecode(buf) {
   return new TextDecoder('utf-8').decode(b);
 }
 const aicLooksText = s => { const h = s.slice(0, 4000); return !!h && !h.includes('\u0000') && (h.match(/�|[\u0001-\u0008\u000e-\u001a]/g) || []).length < h.length * .02; };
-const aicClip = s => { s = String(s || '').replace(/\u0000/g, '').trim(); return s.length > AF.text ? { text: s.slice(0, AF.text), cut: true } : { text: s, cut: false }; };
+const aicClip = s => ({ text: String(s || '').replace(/\u0000/g, '').trim(), cut: false });
 /* minimal zip reader (office documents are zip files) */
 async function aicUnzip(blob) {
   const buf = await blob.arrayBuffer(), v = new DataView(buf), u = new Uint8Array(buf);
@@ -7046,13 +7043,13 @@ async function aicUnzip(blob) {
     const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), size = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), skip = v.getUint16(p + 30, true) + v.getUint16(p + 32, true), at = v.getUint32(p + 42, true);
     const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
     out.push({ name, size, read: async () => {
-      if (size > 8 * 1048576) throw new Error('too-big');
+      if (size > 64 * 1048576) throw new Error('too-big');
       const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), data = u.subarray(start, start + csize);
       if (method === 0) return aicDecode(data.slice().buffer);
       if (method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('zip-method');
       /* the declared size can lie, so stop reading at the limit */
       const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = []; let got = 0;
-      for (;;) { const r = await reader.read(); if (r.done) break; got += r.value.length; if (got > 8 * 1048576) { reader.cancel(); throw new Error('too-big'); } parts.push(r.value); }
+      for (;;) { const r = await reader.read(); if (r.done) break; got += r.value.length; if (got > 64 * 1048576) { reader.cancel(); throw new Error('too-big'); } parts.push(r.value); }
       return aicDecode(await new Blob(parts).arrayBuffer());
     } });
     p += 46 + nl + skip;
@@ -7064,7 +7061,7 @@ const aicTags = (node, name) => [...node.getElementsByTagNameNS('*', name)];
 const aicNum = s => +(s.match(/(\d+)\.xml$/) || [0, 0])[1];
 async function aicDocText(blob, ext) {
   const files = await aicUnzip(blob), get = n => files.find(f => f.name === n), out = [];
-  const full = () => out.join('\n').length > AF.text;
+  const full = () => out.join('\n').length > AF.hard;
   if (ext === 'docx') {
     const d = get('word/document.xml'); if (!d) throw new Error('no-doc');
     aicTags(aicXml(await d.read()), 'p').forEach(p => out.push([...p.getElementsByTagName('*')].map(n => n.localName === 't' ? n.textContent : n.localName === 'tab' ? '\t' : n.localName === 'br' ? '\n' : '').join('')));
@@ -7104,7 +7101,7 @@ async function aicPdfOpen(blob) { const lib = await aicPdfLib(); return lib.getD
 async function aicPdfText(blob) {
   const doc = await aicPdfOpen(blob); let text = '', n = 1;
   try {
-    for (; n <= doc.numPages && text.length <= AF.text; n++) {
+    for (; n <= doc.numPages && text.length <= AF.hard; n++) {
       const items = (await (await doc.getPage(n)).getTextContent()).items;
       const line = items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join('').trim();
       if (line) text += `--- page ${n}\n${line}\n`;
@@ -7159,21 +7156,40 @@ async function aicWav(blob) {
   return { blob: new Blob([v.buffer], { type: 'audio/wav' }), cut: a.duration > 300 };
 }
 /* decides what the model will receive from a new file */
-async function aicRead(blob, meta) {
+function aicTxtCache(id, text) { AF.txt.set(id, text); while (AF.txt.size > 6) AF.txt.delete(AF.txt.keys().next().value); }
+/* the whole text of a file, nothing cut */
+async function aicExtract(blob, meta) {
   const x = aicExt(meta.name);
+  if (meta.kind === 'pdf') { const r = await aicPdfText(blob); return { text: r.text.trim(), pages: r.pages, all: r.all }; }
+  if (meta.kind === 'doc') return { text: String(await aicDocText(blob, x) || '').replace(/\u0000/g, '').trim() };
+  const s = aicDecode(await blob.arrayBuffer()); return { text: s.replace(/\u0000/g, ''), looks: aicLooksText(s) };
+}
+function aicSetText(meta, text, cut) {
+  Object.assign(meta, { send: 'text', chars: text.length, lines: aicLineCount(text), cut: !!cut });
+  delete meta.text; delete meta.big;
+  if (text.length <= AF.inline) meta.text = text; else meta.big = true;
+  aicTxtCache(meta.id, text);
+}
+async function aicFullText(f) {
+  if (typeof f.text === 'string' && !f.cut) return f.text;
+  if (AF.txt.has(f.id)) return AF.txt.get(f.id);
+  const blob = await aicBlob(f); if (!blob) return typeof f.text === 'string' ? f.text : '';
+  const r = await aicExtract(blob, { name: f.name, kind: f.kind, type: f.type }); aicTxtCache(f.id, r.text); return r.text;
+}
+async function aicRead(blob, meta) {
   try {
     if (meta.kind === 'image') { await aicImageUrl(blob); meta.send = 'image'; }
     else if (meta.kind === 'pdf') {
-      const r = await aicPdfText(blob), letters = r.text.replace(/--- page \d+|\s/g, '').length;
+      const r = await aicExtract(blob, meta), letters = r.text.replace(/--- page \d+|\s/g, '').length;
       meta.pages = r.pages;
       if (letters < 30) { meta.send = 'pages'; meta.cut = r.pages > AF.images; }
-      else { const c = aicClip(r.text); Object.assign(meta, { send: 'text', text: c.text, cut: c.cut || !r.all }); }
-    } else if (meta.kind === 'doc') { const c = aicClip(await aicDocText(blob, x)); if (c.text) Object.assign(meta, { send: 'text', text: c.text, cut: c.cut }); }
+      else aicSetText(meta, r.text, !r.all);
+    } else if (meta.kind === 'doc') { const r = await aicExtract(blob, meta); if (r.text) aicSetText(meta, r.text, false); }
     else if (meta.kind === 'audio') meta.send = 'audio';
     else if (meta.kind === 'video') { await aicFrames(blob, 1); meta.send = 'frames'; }
     else {
-      const part = blob.slice(0, AF.text * 4), s = aicDecode(await part.arrayBuffer());
-      if (meta.kind === 'text' || aicLooksText(s)) { const c = aicClip(s); if (c.text) Object.assign(meta, { kind: 'text', send: 'text', text: c.text, cut: c.cut || blob.size > part.size }); }
+      const r = await aicExtract(blob, meta);
+      if ((meta.kind === 'text' || r.looks) && r.text.trim()) { meta.kind = 'text'; aicSetText(meta, r.text, false); }
     }
   } catch (e) { console.warn('[file-read]', meta.name, e); if (meta.kind === 'pdf') meta.failed = 'pdf'; }
   if (!meta.send) meta.send = 'none';
@@ -7183,16 +7199,13 @@ const aicSendNote = f => f.send === 'none' ? (f.failed === 'pdf' ? LPK('تعذّ
   : f.send === 'frames' ? LPK('تُرسل صور من الفيديو بدون الصوت', 'Still frames are sent, without sound', 'Nur Standbilder ohne Ton')
     : f.send === 'pages' ? LPK('تُرسل صفحاته كصور', 'Pages are sent as pictures', 'Seiten als Bilder')
       : f.send === 'audio' ? LPK('صوت — يحتاج موديل يسمع', 'Audio — needs a model that hears', 'Audio — Modell mit Audio nötig')
+        : (f.chars || 0) > aicCfg().part ? LPK('ملف كبير — يُقسَّم تلقائياً ويُقرأ كاملاً', 'Large file — split automatically, read in full', 'Große Datei — automatisch geteilt, vollständig gelesen')
         : f.cut ? LPK('يُرسل جزء من محتواه فقط', 'Only part of it is sent', 'Nur teilweise gesendet') : '';
 
 /* ── what goes into the request ── */
-function aicFileText(f, budget) {
+function aicFileText(f, working) {
   const head = `[Attached file: ${f.name} (${f.type || aicExt(f.name) || 'unknown type'}, ${aicSize(f.size)}${f.pages ? `, ${f.pages} pages` : ''})]`;
-  if (f.send === 'text') {
-    if (budget.left <= 0) return head + ' [content not re-sent to keep the request small]';
-    const t0 = f.text.slice(0, budget.left); budget.left -= t0.length;
-    return `${head}\n<file_content>\n${t0}\n</file_content>${f.cut || t0.length < f.text.length ? '\n[only the beginning of the file is included]' : ''}`;
-  }
+  if (f.send === 'text') return head + (working.has(f.id) ? ' [its content is supplied with the newest message]' : ' [content not re-sent: older or replaced version]');
   return f.send === 'none' ? head + ' [its content could not be read; say so if asked about it]' : head;
 }
 /* adds pictures and sound of the most recent attachments to the user turns being sent */
@@ -8150,7 +8163,7 @@ function ffSumCard(log, title) {
 const AIC_DEFAULTS = {
   schema: 2, mode: 'gateway', apiBase: '', gatewayUrl: '', model: 'auto', models: [], rememberKey: true, stream: true,
   system: 'You are the FocusFlow study assistant. Reply in the same language as the user. Be accurate and concise.',
-  temperature: '', maxTokens: '', context: 24000,
+  temperature: '', maxTokens: '', context: 24000, part: 100000,
   data: true, actions: true, dataWords: true, dataGrammar: true, dataTasks: true, dataNotes: true, dataSize: 'standard'
 };
 const AIC = { cfg: null, convs: [], id: null, owner: null, loading: null, gen: null, q: '', drafts: {}, att: {}, db: null, memoryOnly: false };
@@ -8358,19 +8371,198 @@ async function aicFetchModels(base, mode, key) {
 /* newest messages first until the character budget is used; the last user turn is always sent */
 function aicContext(c, upto) {
   const cfg = aicCfg(), usable = c.messages.slice(0, upto).filter(m => !m.local && ((m.content && m.content.trim()) || m.files?.length));
-  const picked = [], src = [], budget = { left: Math.max(cfg.context, AF.text) }; let size = 0;
+  const picked = [], src = [], ws = aicWorkingSet(c, upto), working = new Set(ws.map(f => f.id)); let size = 0;
   for (let i = usable.length - 1; i >= 0; i--) {
     const m = usable[i];
     size += (m.content || '').length;
     if (picked.length && size > cfg.context) break;
-    const files = (m.files || []).map(f => m.role === 'user' ? aicFileText(f, budget) : `[sent the file ${f.name}]`);
+    const files = (m.files || []).map(f => m.role === 'user' ? aicFileText(f, working) : `[sent the file ${f.name}]`);
     if (m.act?.list?.length) files.push(`[App note: the user ${({ done: 'executed these steps', undone: 'executed and then undid these steps', cancelled: 'cancelled these steps' })[m.act.status] || 'has not executed these steps yet'}]`);
     picked.unshift({ role: m.role, content: [m.content, ...files].filter(Boolean).join('\n\n') }); src.unshift(m);
   }
   while (picked.length > 1 && picked[0].role !== 'user') { picked.shift(); src.shift(); }
   const system = (c.system || cfg.system || '').trim();
-  return { messages: system ? [{ role: 'system', content: system }, ...picked] : picked, src, offset: system ? 1 : 0, sent: picked.length, total: usable.length };
+  return { messages: system ? [{ role: 'system', content: system }, ...picked] : picked, src, offset: system ? 1 : 0, sent: picked.length, total: usable.length, ws, last: usable[usable.length - 1] };
 }
+/* ══ Large files: always sent in full (split automatically) · the model edits the real file and the full result comes back as a file ══ */
+const AE = { edit: /<<<EDIT([^\n]*?)>>>[ \t]*\r?\n([\s\S]*?)<<<END>>>/g, file: /<<<FILE([^\n]*?)>>>[ \t]*\r?\n([\s\S]*?)<<<END>>>/g };
+const aeAttr = (s, k) => { const m = s.match(new RegExp(k + '\\s*=\\s*"([^"]*)"')) || s.match(new RegExp(k + "\\s*=\\s*'([^']*)'")); return m ? m[1] : ''; };
+const AF_PROTO = `FILE EDITING (attached text files)
+- Never paste a whole attached file into your reply. When the user wants a file changed, output edit blocks: the app applies them to the original file and gives the user the COMPLETE updated file as a download in this chat.
+- Edit block format, exactly:
+<<<EDIT file="NAME">>>
+<<<FIND>>>
+exact text copied from the file (add neighbouring lines so it matches only once)
+<<<REPLACE>>>
+the new text (leave empty to delete)
+<<<END>>>
+- You may write many edit blocks. FIND must be copied character for character, including indentation. To insert something, FIND an anchor line and REPLACE it with the anchor plus the new lines.
+- To create a new file, or to rewrite a SHORT file completely: <<<FILE name="NAME">>> the full content <<<END>>>
+- Outside the blocks write only a short explanation in the user's language. If the user only asks a question about the file, just answer; no blocks.`;
+const AF_PROTO_PART = AF_PROTO.replace(/\n- To create a new file[^\n]*/, '');
+const aicSleep = (ms, gen) => new Promise((res, rej) => { const t0 = setTimeout(() => gen.reason ? rej(aicErr('stopped')) : res(), ms); gen.ctl.signal.addEventListener('abort', () => { clearTimeout(t0); rej(aicErr('stopped')); }, { once: true }); });
+function aicParseEdits(content) {
+  const edits = [], files = [];
+  String(content || '').replace(AE.edit, (_, at, body) => {
+    const fi = body.indexOf('<<<FIND>>>'), ri = body.indexOf('<<<REPLACE>>>'); if (fi < 0 || ri < fi) return '';
+    const cut = s => s.replace(/^\r?\n/, '').replace(/\r?\n$/, '').replace(/\r\n/g, '\n');
+    edits.push({ file: aeAttr(at, 'file') || aeAttr(at, 'name'), find: cut(body.slice(fi + 10, ri)), rep: cut(body.slice(ri + 13)) }); return '';
+  });
+  String(content || '').replace(AE.file, (_, at, body) => { files.push({ name: aeAttr(at, 'name') || aeAttr(at, 'file'), text: body.replace(/\r?\n$/, '').replace(/\r\n/g, '\n') }); return ''; });
+  return { edits, files };
+}
+/* everything the user should read: the reply without the edit blocks */
+function aicEditStrip(s) {
+  s = String(s || '').replace(AE.edit, '').replace(AE.file, '');
+  const k = s.search(/<<<(EDIT|FILE)/); if (k >= 0) s = s.slice(0, k);
+  return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+function aicApplyOne(text, find, rep) {
+  if (!find || !find.trim()) return null;
+  const i = text.indexOf(find);
+  if (i >= 0) return { text: text.slice(0, i) + rep + text.slice(i + find.length), amb: text.indexOf(find, i + 1) >= 0 };
+  const T = text.split('\n'), F = find.split('\n');
+  for (const norm of [s => s.replace(/\s+$/, ''), s => s.trim()]) {
+    const nf = F.map(norm); if (nf.every(l => !l)) return null;
+    const hits = [];
+    for (let k = 0; k + nf.length <= T.length && hits.length < 2; k++) { let ok = true; for (let j = 0; j < nf.length; j++) if (norm(T[k + j]) !== nf[j]) { ok = false; break; } if (ok) hits.push(k); }
+    if (hits.length) { const k = hits[0]; return { text: [...T.slice(0, k), ...(rep === '' ? [] : rep.split('\n')), ...T.slice(k + nf.length)].join('\n'), amb: hits.length > 1 }; }
+  }
+  return null;
+}
+function aicApplyEdits(text, edits) {
+  let applied = 0, amb = 0; const failed = [];
+  for (const e of edits) { const r = aicApplyOne(text, e.find, e.rep); if (r) { text = r.text; applied++; if (r.amb) amb++; } else failed.push(e); }
+  return { text, applied, amb, failed };
+}
+function aicNextName(name, asText) {
+  const m = String(name || 'file').match(/^(.*?)(?:-edited(\d*))?(\.[^.]+)?$/), n = m[2] === undefined ? 0 : (+m[2] || 1);
+  return (m[1] || 'file') + '-edited' + (n ? n + 1 : '') + (asText ? '.txt' : m[3] || '');
+}
+const aicLineCount = s => { let n = 1; for (let i = s.indexOf('\n'); i >= 0; i = s.indexOf('\n', i + 1)) n++; return n; };
+function aicSplit(text, size) {
+  const out = []; let i = 0, line = 1;
+  while (i < text.length) {
+    let end = Math.min(text.length, i + size);
+    if (end < text.length) {
+      const nl = text.lastIndexOf('\n', end - 1);
+      if (nl > i + size * .5) end = nl + 1;
+      else { const sp = Math.max(text.lastIndexOf(' ', end - 1), text.lastIndexOf(';', end - 1), text.lastIndexOf(',', end - 1), text.lastIndexOf('>', end - 1)); if (sp > i + size * .5) end = sp + 1; }
+      const code = text.charCodeAt(end - 1); if (code >= 0xd800 && code <= 0xdbff) end--;
+    }
+    const chunk = text.slice(i, end); let n = 0; for (let k = chunk.indexOf('\n'); k >= 0; k = chunk.indexOf('\n', k + 1)) n++;
+    out.push({ text: chunk, a: line, b: Math.max(line, line + n - (chunk.endsWith('\n') ? 1 : 0)) }); line += n; i = end;
+  }
+  return out;
+}
+/* text files of the newest message that has any, at their newest version (the model's edited copies replace the originals) */
+function aicWorkingSet(c, upto) {
+  const msgs = c.messages.slice(0, upto); let last = -1;
+  for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === 'user' && (msgs[i].files || []).some(f => f.send === 'text')) { last = i; break; }
+  if (last < 0) return [];
+  const set = new Map();
+  for (let i = last; i < msgs.length; i++) for (const f of msgs[i].files || []) if (f.send === 'text' && (msgs[i].role === 'user' ? i === last : f.of)) set.set(f.of || f.id, f);
+  return [...set.values()];
+}
+const aicWantsFile = (q, names) => { q = String(q || ''); return /ملف|الملف|كود|الكود|سطر|دالة|تعديل|عدّ?ل|عدل|صلّ?ح|اصلح|أصلح|غيّ?ر|احذف|اضف|أضف|حلّ?ل|لخّ?ص|ابحث|اشرح|file|code|line|function|edit|fix|change|replace|add|remove|refactor|rename|bug|analy|summar|explain|datei|zeile|ändere|änder|korrigier|erkl/i.test(q) || names.some(n => n && q.toLowerCase().includes(n.toLowerCase())); };
+async function aicWorkPlan(ctx) {
+  if (!ctx.ws.length) return null;
+  const cfg = aicCfg(), last = ctx.last, files = [];
+  for (const f of ctx.ws) { const raw = await aicFullText(f); if (raw) files.push({ f, root: f.of || f.id, raw, eol: (raw.match(/\r\n/g) || []).length > (raw.match(/[^\r]\n/g) || []).length ? '\r\n' : '\n', text: raw.replace(/\r\n/g, '\n') }); }
+  if (!files.length) return null;
+  const total = files.reduce((n, w) => n + w.text.length, 0);
+  const fresh = !!last && last.role === 'user' && (last.files || []).some(f => files.some(w => w.f.id === f.id));
+  if (!(fresh || total <= cfg.part || aicWantsFile(last?.content, files.map(w => w.f.name)))) return { files: [], skipped: files.map(w => w.f), total, big: false };
+  return { files, total, big: total > cfg.part };
+}
+function aicSysAdd(ctx, text) {
+  if (ctx.messages[0]?.role === 'system') ctx.messages[0] = { role: 'system', content: ctx.messages[0].content + '\n\n' + text };
+  else { ctx.messages.unshift({ role: 'system', content: text }); ctx.offset = 1; }
+}
+/* small enough: the whole file goes into the newest message */
+function aicInjectFiles(ctx, plan) {
+  const e = ctx.messages[ctx.messages.length - 1]; if (!e || e.role !== 'user') return;
+  const blocks = plan.files.map(w => `[Attached file: ${w.f.name} — ${aicLineCount(w.text)} lines, ${w.text.length} characters]\n<file_content name="${w.f.name}">\n${w.text}\n</file_content>`);
+  if (plan.skipped?.length) blocks.push(`[Large file(s) attached earlier and not included in this message: ${plan.skipped.map(f => f.name).join(', ')}. If the user wants to work on them, ask them to mention the file.]`);
+  e.content += '\n\n' + blocks.join('\n\n');
+}
+async function aicMakeOutput(msg, w, text) {
+  const asText = w.f.kind !== 'text', name = aicNextName(w.f.name, asText);
+  const body = w.eol === '\r\n' ? text.replace(/\n/g, '\r\n') : text, blob = new Blob([body], { type: asText ? 'text/plain' : (w.f.type || 'text/plain') });
+  const f = { id: uid(), name, type: blob.type, size: blob.size, kind: 'text', send: 'text', of: w.root, chars: text.length, lines: aicLineCount(text), gen: true };
+  if (text.length <= AF.inline) f.text = text; else f.big = true;
+  aicTxtCache(f.id, text);
+  await aicFileStore(f.id, blob); (msg.files = msg.files || []).push(f);
+  return f;
+}
+/* turns the edit blocks of a normal (single-request) reply into the updated file */
+async function aicApplyReply(msg, plan) {
+  if (!plan?.files?.length) return;
+  const { edits, files } = aicParseEdits(msg.content); if (!edits.length && !files.length) return;
+  const pick = n => { n = String(n || '').toLowerCase(); return plan.files.find(w => n && (w.f.name.toLowerCase() === n || w.f.name.toLowerCase().endsWith('/' + n) || n.endsWith('/' + w.f.name.toLowerCase()))) || (plan.files.length === 1 ? plan.files[0] : null); };
+  const info = { applied: 0, failed: [], files: [] }, cur = new Map(plan.files.map(w => [w, w.text]));
+  const groups = new Map();
+  edits.forEach(e => { const w = pick(e.file); if (!w) info.failed.push({ file: e.file, find: String(e.find).slice(0, 120) }); else (groups.get(w) || groups.set(w, []).get(w)).push(e); });
+  for (const [w, list] of groups) { const r = aicApplyEdits(cur.get(w), list); cur.set(w, r.text); info.applied += r.applied; r.failed.forEach(e => info.failed.push({ file: w.f.name, find: String(e.find).slice(0, 120) })); }
+  files.forEach(x => { const w = pick(x.name); if (w) { cur.set(w, x.text); info.applied++; } else if (x.name) { plan.files.push({ f: { name: x.name, kind: 'text', type: 'text/plain' }, root: uid(), eol: '\n', text: '' }); cur.set(plan.files[plan.files.length - 1], x.text); info.applied++; } });
+  for (const w of plan.files) { const t0 = cur.get(w); if (t0 !== undefined && t0 !== w.text) info.files.push((await aicMakeOutput(msg, w, t0)).name); }
+  msg.content = aicEditStrip(msg.content);
+  if (!msg.content && info.files.length) msg.content = LPK('✅ تم تعديل الملف — حمّل النسخة الكاملة من الأسفل.', '✅ File updated — download the complete copy below.', '✅ Datei geändert — vollständige Kopie unten.');
+  msg.edit = info;
+}
+/* one request that waits for the whole answer (used for the steps of a large file) */
+async function aicAsk(gen, base, messages, onDelta) {
+  for (let attempt = 0; ; attempt++) {
+    let out = ''; const body = { ...base, messages }, push = d => { if (d) { out += d; onDelta && onDelta(d); } };
+    try {
+      let res;
+      try { res = await aicStream(body, gen, push); if (!out) throw aicErr('empty'); }
+      catch (e) { if (!body.stream || out || gen.reason || !['empty', 'bad-response', 'http-400', 'http-500', 'http-501', 'http-502'].includes(e.aic)) throw e; body.stream = false; res = await aicStream(body, gen, push); if (!out) throw aicErr('empty'); }
+      return { text: out, finish: res.finish, complete: res.complete };
+    } catch (e) {
+      if (gen.reason === 'timeout' && !out && attempt < 2) { gen.reason = ''; gen.ctl = new AbortController(); continue; }
+      if (gen.reason || out || attempt >= 2 || !(e.aic === 'network' || e.name === 'TypeError' || e.aic === 'empty' || /^http-(429|5\d\d)$/.test(e.aic || ''))) throw e;
+      await aicSleep(1500 * (attempt + 1) + (e.aic === 'http-429' ? 5000 : 0), gen);
+    }
+  }
+}
+/* a file bigger than one request: split it, send every part, collect the edits, apply them to the real file, then answer */
+async function aicBigRun(c, msg, gen, plan, ctx, cfg, base, onDelta) {
+  const size = Math.max(10000, cfg.part), q = ctx.last?.content || '', sysUser = (c.system || cfg.system || '').trim();
+  const tail = ctx.messages.filter(m => m.role !== 'system').slice(0, -1).slice(-4).map(m => ({ role: m.role, content: String(typeof m.content === 'string' ? m.content : '').slice(0, 1500) }));
+  while (tail.length && tail[0].role !== 'user') tail.shift();
+  const jobs = []; plan.files.forEach(w => { w.parts = aicSplit(w.text, size); w.lines = aicLineCount(w.text); w.parts.forEach((p, i) => jobs.push({ w, p, i, n: w.parts.length })); });
+  const notes = [], stats = { applied: 0, failed: [], bad: [], cut: 0 }; let lastErr = null;
+  for (let k = 0; k < jobs.length; k++) {
+    const { w, p, i, n } = jobs[k], tag = `${w.f.name} ${i + 1}/${n}`;
+    msg.progress = { k: k + 1, n: jobs.length, name: w.f.name }; aicRenderStreaming();
+    const prev = notes.length ? '\n\nNotes from earlier parts (for context only):\n' + notes.join('\n').slice(-3000) : '';
+    const user = `${q}\n\n[Large file "${w.f.name}" — split automatically because it is too big for one request. This is PART ${i + 1} of ${n} (lines ${p.a}–${p.b} of ${w.lines}). The other parts are handled in separate steps, so look only at this part.]\n<file_part name="${w.f.name}" part="${i + 1}/${n}" lines="${p.a}-${p.b}">\n${p.text}\n</file_part>\n\nSTEP INSTRUCTIONS: apply the request to THIS part only. If something here must change, output edit blocks (FIND copied exactly from this part; do not use <<<FILE>>>). Never repeat unchanged text. After the blocks write at most 4 short lines: what you found or changed in this part, with the facts needed for the overall answer.${prev}`;
+    try {
+      const r = await aicAsk(gen, base, [{ role: 'system', content: [sysUser, AF_PROTO_PART].filter(Boolean).join('\n\n') }, ...tail, { role: 'user', content: user }]);
+      const { edits } = aicParseEdits(r.text), res = aicApplyEdits(p.cur ?? p.text, edits);
+      p.cur = res.text; stats.applied += res.applied; res.failed.forEach(e => stats.failed.push({ file: w.f.name, find: String(e.find).slice(0, 120) }));
+      if (r.finish === 'length') stats.cut++;
+      const say = aicEditStrip(r.text).slice(0, 600); if (say) notes.push(`[${tag}] ${say}`);
+    } catch (e) {
+      if (gen.reason === 'user' || ['http-401', 'http-403', 'http-404', 'invalid-url'].includes(e.aic)) throw e;
+      console.warn('[big-part]', tag, e); lastErr = e; stats.bad.push(tag);
+    }
+  }
+  if (stats.bad.length === jobs.length) throw lastErr || aicErr('empty');
+  const info = { applied: stats.applied, failed: stats.failed, files: [], parts: jobs.length, bad: stats.bad };
+  for (const w of plan.files) { const t0 = w.parts.map(p => p.cur ?? p.text).join(''); if (t0 !== w.text) info.files.push((await aicMakeOutput(msg, w, t0)).name); }
+  msg.edit = info; msg.progress = { k: jobs.length, n: jobs.length, name: '', final: true }; aicRenderStreaming();
+  const per = Math.max(120, Math.floor(size / Math.max(1, notes.length))), digest = notes.map(x => x.slice(0, per)).join('\n');
+  const final = `${q}\n\n[The attached file(s) were too big for one request, so the app processed them automatically in ${jobs.length} parts. Result of each step:]\n${digest || '(no notes)'}\n\n[Edits: ${stats.applied} applied${stats.failed.length ? `, ${stats.failed.length} could not be applied` : ''}${stats.cut ? `; ${stats.cut} step replies were cut by the length limit` : ''}${stats.bad.length ? `; steps that failed and were skipped: ${stats.bad.join(', ')}` : ''}. ${info.files.length ? 'The COMPLETE updated file(s) are attached to your reply automatically: ' + info.files.join(', ') : 'No file was changed.'}]\n\nWrite the final reply to the user's request now, in the user's language. The step results are your only source about the file. Do not output edit blocks and do not paste the file.`;
+  let fin = { complete: true, finish: null };
+  try { fin = await aicAsk(gen, base, [{ role: 'system', content: sysUser || 'Reply in the same language as the user.' }, ...tail, { role: 'user', content: final }], d => onDelta(d)); }
+  catch (e) { if (gen.reason === 'user') throw e; console.warn('[big-final]', e); onDelta(LPK('تمت معالجة الملف على أجزاء:\n\n', 'The file was processed in parts:\n\n', 'Datei in Teilen verarbeitet:\n\n') + (notes.join('\n') || '')); }
+  if (!msg.content.trim() && info.files.length) onDelta(LPK('✅ تم تعديل الملف — حمّل النسخة الكاملة من الأسفل.', '✅ File updated — download the complete copy below.', '✅ Datei geändert — vollständige Kopie unten.'));
+  delete msg.progress;
+  return fin;
+}
+
 const aicText = v => typeof v === 'string' ? v : Array.isArray(v) ? v.map(p => p?.text || '').join('') : '';
 const aicImagesOf = m => [...(Array.isArray(m?.images) ? m.images : []), ...(Array.isArray(m?.content) ? m.content : [])].map(p => p?.image_url?.url || p?.image_url || p?.url).filter(u => typeof u === 'string');
 async function aicStream(body, gen, onDelta, onImage = () => { }) {
@@ -8423,8 +8615,9 @@ async function aicGenerate(c, previous) {
   const gen = AIC.gen = { ctl: new AbortController(), reason: '', conv: c.id, msg };
   aicRender(true); aicPut(c);
   const cfg = aicCfg(), body = { model: c.model || 'auto', messages: ctx.messages, stream: cfg.stream !== false };
-  const images = []; let media = false;
-  if (cfg.data !== false) {
+  const images = []; let media = false, plan = null;
+  try { plan = await aicWorkPlan(ctx); } catch (e) { console.warn('[ai-file-plan]', e); }
+  if (cfg.data !== false && !plan?.big) {
     try {
       await ffRefreshExtra();
       const data = ffContext(c.messages.filter(x => x.role === 'user').slice(-1)[0]?.content || '', cfg);
@@ -8435,13 +8628,15 @@ async function aicGenerate(c, previous) {
       }
     } catch (e) { console.warn('[ai-data]', e); }
   }
-  if (cfg.actions !== false) {
+  if (cfg.actions !== false && !plan?.big) {
     const how = ffaPrompt(cfg);
     if (ctx.messages[0]?.role === 'system') ctx.messages[0] = { role: 'system', content: ctx.messages[0].content + how };
     else ctx.messages.unshift({ role: 'system', content: how.trim() });
     ctx.offset = 1;
   }
-  try { media = await aicAddMedia(ctx); } catch (e) { console.warn('[ai-files]', e); }
+  if (plan?.files?.length && !plan.big) { aicInjectFiles(ctx, plan); aicSysAdd(ctx, AF_PROTO); body.messages = ctx.messages; }
+  else if (plan?.skipped?.length) aicInjectFiles(ctx, plan);
+  if (!plan?.big) try { media = await aicAddMedia(ctx); } catch (e) { console.warn('[ai-files]', e); }
   if (cfg.temperature !== '') body.temperature = +cfg.temperature;
   if (cfg.maxTokens !== '') body.max_tokens = +cfg.maxTokens;
   let frame = 0, lastSave = Date.now();
@@ -8457,7 +8652,8 @@ async function aicGenerate(c, previous) {
     if (gen.reason) throw aicErr('empty');
     let res;
     const onImage = u => images.push(u), got = () => msg.content || images.length;
-    try { res = await aicStream(body, gen, onDelta, onImage); if (!got()) throw aicErr('empty'); }
+    if (plan?.big) res = await aicBigRun(c, msg, gen, plan, ctx, cfg, { model: body.model, stream: body.stream, ...(body.temperature !== undefined ? { temperature: body.temperature } : {}), ...(body.max_tokens !== undefined ? { max_tokens: body.max_tokens } : {}) }, onDelta);
+    else try { res = await aicStream(body, gen, onDelta, onImage); if (!got()) throw aicErr('empty'); }
     catch (e) {
       /* some gateways cannot stream: try once more as a normal request */
       if (!body.stream || got() || gen.reason || !['empty', 'bad-response', 'http-400', 'http-500', 'http-501', 'http-502'].includes(e.aic)) throw e;
@@ -8465,6 +8661,7 @@ async function aicGenerate(c, previous) {
     }
     msg.status = res.complete ? 'ok' : 'stopped';
     if (res.finish === 'length') msg.status = 'length';
+    if (!plan?.big) await aicApplyReply(msg, plan);
     if (cfg.actions !== false) { const act = ffaFromReply(msg.content); if (act) msg.act = act; }
   } catch (e) {
     const code = gen.reason === 'timeout' ? 'timeout' : gen.reason === 'user' ? '' : e.aic || (e.name === 'TypeError' ? 'network' : 'bad-response');
@@ -8475,7 +8672,7 @@ async function aicGenerate(c, previous) {
       if (code) toast(aicErrText(code, e.detail), 'error', 8000);
     } else if (!msg.content && !code) c.messages.splice(c.messages.indexOf(msg), 1);
   } finally {
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame); delete msg.progress;
     if (images.length || msg.content.includes('](data:image/')) await aicKeepImages(msg, images);
     if (previous && !c.messages.includes(previous)) aicDrop(c, [previous]);
     AIC.gen = null; c.updatedAt = Date.now();
@@ -8533,7 +8730,11 @@ function aicRenderHead() {
 }
 function aicMsgBody(m) {
   const live = AIC.gen && AIC.gen.msg === m;
-  return html`${aicFilesHtml(m)}${m.role === 'user' ? (m.content ? html`<div class="aic-plain" dir="auto">${m.content}</div>` : '') : m.report?.kind === 'studio' && m.report.data?.weeks ? ffStudioHtml(m) : m.content ? html`<div class="aic-md">${raw(aicMd(m.act || live ? ffaStrip(m.content) : m.content))}</div>` : ''}
+  const edited = m.role !== 'user' && /<<<(EDIT|FILE)/.test(m.content || ''), shown = edited ? aicEditStrip(m.content) : m.content;
+  return html`${aicFilesHtml(m)}${m.role === 'user' ? (m.content ? html`<div class="aic-plain" dir="auto">${m.content}</div>` : '') : m.report?.kind === 'studio' && m.report.data?.weeks ? ffStudioHtml(m) : shown ? html`<div class="aic-md">${raw(aicMd(m.act || live ? ffaStrip(shown) : shown))}</div>` : ''}
+    ${live && m.progress ? html`<div class="aic-note">📚 ${m.progress.final ? LPK('أجمّع النتيجة…', 'Putting the result together…', 'Ergebnis wird zusammengestellt…') : LPK(`أقرأ الملف الكبير على أجزاء: ${m.progress.k}/${m.progress.n}`, `Reading the large file in parts: ${m.progress.k}/${m.progress.n}`, `Große Datei in Teilen: ${m.progress.k}/${m.progress.n}`)}</div>` : ''}
+    ${live && edited ? html`<div class="aic-note">✏️ ${LPK('أجهّز التعديلات على الملف…', 'Preparing the file edits…', 'Änderungen werden vorbereitet…')}</div>` : ''}
+    ${m.edit && (m.edit.applied || m.edit.failed?.length || m.edit.bad?.length) ? html`<div class="aic-note">✏️ ${LPK(`${m.edit.applied} تعديل طُبّق على الملف`, `${m.edit.applied} edit(s) applied to the file`, `${m.edit.applied} Änderung(en) angewendet`)}${m.edit.parts ? ` · ${LPK(`${m.edit.parts} جزء`, `${m.edit.parts} parts`, `${m.edit.parts} Teile`)}` : ''}${m.edit.failed?.length ? html` · ⚠️ ${LPK(`تعذّر تطبيق ${m.edit.failed.length} (النص غير موجود في الملف) — اطلب إعادتها`, `${m.edit.failed.length} could not be applied (text not found) — ask again`, `${m.edit.failed.length} nicht anwendbar — erneut anfragen`)}` : ''}${m.edit.bad?.length ? html` · ⚠️ ${LPK(`أجزاء فشلت: ${m.edit.bad.join('، ')}`, `Failed parts: ${m.edit.bad.join(', ')}`, `Fehlgeschlagen: ${m.edit.bad.join(', ')}`)}` : ''}</div>` : ''}
     ${live && /(```|~~~)\s*ff-actions/.test(m.content) ? html`<div class="aic-note">🛠️ ${LPK('أجهّز خطوات التنفيذ…', 'Preparing the steps…', 'Schritte werden vorbereitet…')}</div>` : ''}
     ${!live && m.act ? ffaCardHtml(m) : ''}
     ${live ? html`<span class="typing" aria-label="${t('loading')}"><i></i><i></i><i></i></span>` : ''}
@@ -8765,6 +8966,7 @@ ACT.aicSettings = () => {
       <div class="field"><label>${LPK('أسلوب الرد', 'Reply style', 'Antwortstil')}</label><select class="select" id="aicsTemp">${[...new Set(['', 0.2, 0.7, 1.1, cfg.temperature])].map(v => aicOpt(v, cfg.temperature, v === '' ? LPK('تلقائي', 'Automatic', 'Automatisch') : v === 0.2 ? LPK('دقيق', 'Precise', 'Präzise') : v === 0.7 ? LPK('متوازن', 'Balanced', 'Ausgewogen') : v === 1.1 ? LPK('إبداعي', 'Creative', 'Kreativ') : 'temperature ' + v))}</select></div>
       <div class="grid g2"><div class="field"><label>${LPK('أقصى طول للرد (Tokens)', 'Max reply tokens', 'Max. Tokens')}</label><input class="input" id="aicsMax" type="number" min="1" value="${cfg.maxTokens}" placeholder="auto"></div>
         <div class="field"><label>${LPK('ذاكرة المحادثة', 'Chat memory', 'Gesprächsspeicher')}</label><select class="select" id="aicsCtx">${[...new Set([8000, 24000, 80000, cfg.context])].sort((a, b) => a - b).map(v => aicOpt(v, cfg.context, v === 8000 ? LPK('قصيرة', 'Short', 'Kurz') : v === 24000 ? LPK('متوسطة', 'Medium', 'Mittel') : v === 80000 ? LPK('طويلة', 'Long', 'Lang') : v + ''))}</select></div></div>
+      <div class="field"><label>${LPK('حجم الجزء للملفات الكبيرة (حروف)', 'Part size for large files (characters)', 'Teilgröße für große Dateien (Zeichen)')}</label><select class="select" id="aicsPart">${[...new Set([30000, 60000, 100000, 250000, 600000, cfg.part])].sort((a, b) => a - b).map(v => aicOpt(v, cfg.part, v === 30000 ? LPK('صغير (موديل محدود)', 'Small (limited model)', 'Klein') : v === 100000 ? LPK('متوسط (موصى به)', 'Medium (recommended)', 'Mittel (empfohlen)') : v === 600000 ? LPK('ضخم (موديل سياق كبير)', 'Huge (big-context model)', 'Riesig') : v + ''))}</select><small class="muted">${LPK('الملف الأكبر من هذا يُقسَّم تلقائياً ويُرسل كاملاً على عدة طلبات.', 'A bigger file is split automatically and sent in full over several requests.', 'Größere Dateien werden automatisch geteilt und vollständig gesendet.')}</small></div>
     </section>`,
     actions: [{ label: t('cancel'), cls: 'ghost' }, { label: t('save'), cls: 'primary', onClick: () => {
       const next = aicReadForm(), base = aicActiveBase(next);
@@ -8799,7 +9001,7 @@ function aicReadForm() {
   const v = id => aicEl(id).value.trim(), on = id => aicEl(id).checked, num0 = (id, min, max, d) => { const x = v(id); return x === '' || !isFinite(+x) ? d : clamp(+x, min, max); };
   return { ...aicCfg(), mode: v('aicsMode'), gatewayUrl: aicBase(v('aicsGateway')), apiBase: aicBase(v('aicsApiBase')), model: v('aicsModel') || 'auto', rememberKey: on('aicsRemember'), stream: on('aicsStream'),
     actions: on('aicsActions'), data: on('aicsData'), dataWords: on('aicsWords'), dataGrammar: on('aicsGrammar'), dataTasks: on('aicsTasks'), dataNotes: on('aicsNotes'), dataSize: v('aicsSize'),
-    system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context) };
+    system: v('aicsSystem'), temperature: num0('aicsTemp', 0, 2, ''), maxTokens: num0('aicsMax', 1, 1000000, ''), context: num0('aicsCtx', 2000, 2000000, AIC_DEFAULTS.context), part: num0('aicsPart', 10000, 2000000, AIC_DEFAULTS.part) };
 }
 ACT.aicTab = el => { const root = aicEl('aicsMode')?.closest('.modal'); if (!root) return; $$('[data-tab]', root).forEach(x => x.hidden = x.dataset.tab !== el.dataset.k); $$('.aic-tabs button', root).forEach(x => x.classList.toggle('on', x.dataset.k === el.dataset.k)); };
 ACT.aicMode = el => { aicEl('aicsMode').value = el.dataset.k; const root = el.closest('.modal'); $$('.aic-mode', root).forEach(x => x.classList.toggle('on', x === el)); $$('[data-for]', root).forEach(x => x.hidden = x.dataset.for !== el.dataset.k); setHTML(aicEl('aicsStatus'), html``); };
@@ -8838,11 +9040,11 @@ CHG.aicFile = async el => {
     const saved = j.files && typeof j.files === 'object' ? j.files : {};
     for (const x of j.conversations) {
       if (!x || !Array.isArray(x.messages)) continue;
-      const blobs = [];
+      const blobs = [], idm = new Map();
       const meta = f => {
         if (!f || typeof f.name !== 'string' || typeof saved[f.id] !== 'string') return null;
-        try { const type = str(f.type), blob = aicUnB64(saved[f.id], type), id = uid(); blobs.push([id, blob]);
-          return { id, name: f.name.slice(-120), type, size: blob.size, kind: aicKind(f.name, type), send: ['image', 'pages', 'frames', 'audio', 'text'].includes(f.send) ? f.send : 'none', ...(typeof f.text === 'string' ? { text: f.text.slice(0, AF.text) } : {}), ...(f.cut ? { cut: true } : {}), ...(Number.isFinite(f.pages) ? { pages: f.pages } : {}) }; } catch { return null; }
+        try { const type = str(f.type), blob = aicUnB64(saved[f.id], type), id = uid(); blobs.push([id, blob]); idm.set(f.id, id);
+          return { id, name: f.name.slice(-120), type, size: blob.size, kind: aicKind(f.name, type), send: ['image', 'pages', 'frames', 'audio', 'text'].includes(f.send) ? f.send : 'none', ...(typeof f.text === 'string' ? { text: f.text.slice(0, AF.inline) } : {}), ...(f.cut || (typeof f.text === 'string' && f.text.length > AF.inline) ? { cut: true } : {}), ...(f.big ? { big: true } : {}), ...(Number.isFinite(f.chars) ? { chars: f.chars, lines: f.lines } : {}), ...(f.of && idm.has(f.of) ? { of: idm.get(f.of) } : {}), ...(Number.isFinite(f.pages) ? { pages: f.pages } : {}) }; } catch { return null; }
       };
       const c = { id: uid(), title: str(x.title).slice(0, 120), model: str(x.model, 'auto'), system: str(x.system), createdAt: time(x.createdAt), updatedAt: time(x.updatedAt),
         messages: x.messages.filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string').map(m => { const files = (Array.isArray(m.files) ? m.files : []).map(meta).filter(Boolean); return { id: uid(), role: m.role, content: m.content, at: time(m.at), model: str(m.model), ...(m.local ? { local: true } : {}), ...(files.length ? { files } : {}), status: ['stopped', 'length'].includes(m.status) ? m.status : 'ok' }; }).filter(has) };
